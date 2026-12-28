@@ -1,0 +1,16 @@
+# TAB uses LuckPerms as the single source of truth for rank prefixes.
+# Changed: removed stale Player/world1 example overrides that could replace real LuckPerms rank prefixes.
+_DEFAULT_:
+  tabprefix: "%luckperms-prefix%"
+  tagprefix: "%luckperms-prefix%"
+  customtabname: "%essentials_nickname%"
+  tabsuffix: "%condition:vanished%"
+  tagsuffix: "%luckperms-suffix%"
+
+# Changed: DEV inherits its live LuckPerms prefix and displays the EssentialsX nickname as the name portion.
+dev:
+  tabprefix: "%luckperms-prefix%"
+  tagprefix: "%luckperms-prefix%"
+  customtabname: "%essentials_nickname%"
+  tabsuffix: "%condition:vanished%"
+  tagsuffix: "%luckperms-suffix%"

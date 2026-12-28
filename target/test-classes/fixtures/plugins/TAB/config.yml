@@ -1,0 +1,238 @@
+header-footer:
+  enabled: true
+  designs:
+    default:
+      display-condition: 'true'
+      header:
+      - ''
+      - <gradient:#7f1d1d:#ef4444><bold>AZZAM SERVER</bold></gradient>
+      - <gray>Welcome, <white>%player%</white>!
+      - ''
+      footer:
+      - ''
+      - '<gray>Online: <white>%online%</white> <dark_gray>|</dark_gray> TPS: <green>%tps%</green>
+        <dark_gray>|</dark_gray> Ping: <yellow>%ping%ms</yellow>'
+      # Changed: place the UTC clock immediately above the server address in the TAB footer.
+      - '&7UTC: &f%server_time_HH:mm:ss%'
+      - <dark_gray>play.haidaraleno.my.id</dark_gray>
+      - ''
+tablist-name-formatting:
+  enabled: true
+  disable-condition: '%world%=disabledworld'
+scoreboard-teams:
+  enabled: true
+  enable-collision: true
+  invisible-nametags: false
+  sorting-types:
+  # Changed: sort non-muted players first and every direct MUTED member last, even when their underlying rank is Owner/Co-Owner.
+  - 'PLACEHOLDER:%luckperms_in_group_muted%:no,yes'
+  # Changed: retain the approved rank order within each muted/unmuted cohort.
+  - GROUPS:owner,co-owner,dev,admin,mod,helper,youtuber,mythic,elite,mvpplus,mvp,vipplus,vip,default,muted
+  - PLACEHOLDER_A_TO_Z:%player%
+  case-sensitive-sorting: true
+  can-see-friendly-invisibles: false
+  disable-condition: '%world%=disabledworld'
+playerlist-objective:
+  enabled: false
+  value: '%ping%'
+  fancy-value: '&7Ping: %ping%'
+  title: TAB
+  render-type: INTEGER
+  disable-condition: '%world%=disabledworld'
+belowname-objective:
+  enabled: false
+  value: '%health%'
+  fancy-value: '&c%health%'
+  fancy-value-default: NPC
+  title: '&cHealth'
+  disable-condition: '%world%=disabledworld'
+  view-distance: 10
+prevent-spectator-effect:
+  enabled: false
+bossbar:
+  enabled: false
+  toggle-command: /bossbar
+  remember-toggle-choice: false
+  hidden-by-default: false
+  bars:
+    ServerInfo:
+      style: PROGRESS
+      color: '%animation:barcolors%'
+      progress: '100'
+      text: '&fWebsite: &bwww.domain.com'
+
+scoreboard:
+  enabled: true
+  toggle-command: /sb
+  remember-toggle-choice: false
+  hidden-by-default: false
+  delay-on-join-milliseconds: 0
+  scoreboards:
+    default:
+      title: "<gradient:#7f1d1d:#ef4444><bold>AZZAM SERVER</bold></gradient>"
+      lines:
+        - "&8&m------------------"
+        - "&c&lPLAYER INFO"
+        - " &7Name: &f%essentials_nickname%"
+        - " &7Rank: %luckperms_prefix%"
+        # Changed: show spendable Vault cash first, then the separate AzzamCore bank balance beneath it.
+        - " &7Cash: &a%azzamcore_cash_display_formatted%"
+        # Changed: no-account players see red [N/A]; opened accounts show a green balance without the suffix.
+        - " &7Bank: %azzamcore_bank_scoreboard%"
+        # Changed: show PlayerPoints Gems separately from the Vault Rupiah economy.
+        - " &7Gems: &b%playerpoints_points_formatted%"
+        - " &7Ping: &e%player_ping%ms"
+        - ""
+        - "&c&lSERVER INFO"
+        - " &7Online: &f%online%&7/&f%server_max_players%"
+        - " &7TPS: &a%server_tps_1%"
+        - "&8&m------------------"
+        # Changed: place the UTC clock immediately above the server address in the scoreboard.
+        - "&7UTC: &f%server_time_HH:mm:ss%"
+        - "&7play.haidaraleno.my.id"
+
+layout:
+  enabled: false
+  direction: COLUMNS
+  default-skin: mineskin:37e93c8e12cd426cb28fce31969e0674
+  enable-remaining-players-text: true
+  remaining-players-text: '... and %s more'
+  empty-slot-ping-value: 1000
+  layouts:
+    default:
+      slot-count: 80
+      fixed-slots:
+      - '1|&3Website&f:'
+      - 2|&bmyserver.net
+      - '3|&8&m                       '
+      - '4|&3Name&f:'
+      - 5|&b%player%
+      - '7|&3Rank&f:'
+      - '8|Rank: %group%'
+      - '10|&3World&f:'
+      - 11|&b%world%
+      - '13|&3Time&f:'
+      - 14|&b%time%
+      - '21|&3Teamspeak&f:'
+      - 22|&bts.myserver.net
+      - '23|&8&m                       '
+      - '41|&3Store&f:'
+      - 42|&bshop.myserver.net
+      - '43|&8&m                       '
+      groups:
+        staff:
+          display-condition: permission:tab.staff
+          slots:
+          - 24-40
+        players:
+          slots:
+          - 44-80
+ping-spoof:
+  enabled: false
+  value: 0
+global-playerlist:
+  enabled: false
+  display-others-as-spectators: false
+  display-vanished-players-as-spectators: true
+  isolate-unlisted-servers: false
+  update-latency: false
+  spy-servers:
+  - spyserver1
+  - spyserver2
+  server-groups:
+    lobbies:
+    - lobby1
+    - lobby2
+    group2:
+    - server1
+    - server2
+placeholders:
+  date-format: dd.MM.yyyy
+  # Changed: use an unambiguous 24-hour clock for the separate UTC footer placeholder.
+  time-format: 'HH:mm:ss'
+  time-offset: 0
+  register-tab-expansion: false
+  locale: en-US
+placeholder-output-replacements:
+  '%essentials_vanished%':
+    'yes': '&7| Vanished'
+    'no': ''
+conditions:
+  nick:
+    conditions:
+    - '%player%=%essentials_nickname%'
+    true: '%player%'
+    false: "%essentials_nickname%"
+  vanished:
+    conditions:
+      - "%supervanish_isvanished%=Yes"
+    true: " <dark_gray>[<gradient:#38bdf8:#bae6fd><bold>V</bold></gradient>]</dark_gray>"
+    false: ""
+placeholder-refresh-intervals:
+  default-refresh-interval: 500
+  '%server_uptime%': 1000
+  '%server_tps_1_colored%': 1000
+  '%server_unique_joins%': 5000
+  '%player_health%': 200
+  '%player_ping%': 1000
+  # Changed: refresh the PlaceholderAPI UTC clock once per second.
+  '%server_time_HH:mm:ss%': 1000
+  '%vault_prefix%': 1000
+  '%rel_factionsuuid_relation_color%': 1000
+assign-groups-by-permissions: false
+primary-group-finding-list:
+# Changed: resolve a direct MUTED overlay before the player's underlying rank for TAB group placeholders; sorting-types independently puts muted players last.
+- muted
+- owner
+- co-owner
+- dev
+- admin
+- mod
+- helper
+- youtuber
+- mythic
+- elite
+- mvpplus
+- mvp
+- vipplus
+- vip
+- default
+permission-refresh-interval: 1000
+debug: false
+mysql:
+  enabled: false
+  host: 127.0.0.1
+  port: 3306
+  database: tab
+  username: user
+  password: password
+  useSSL: true
+proxy-support:
+  enabled: true
+  channel-name-suffix: custom
+  type: PLUGIN
+  plugin:
+    name: RedisBungee
+  redis:
+    url: redis://:password@localhost:6379/0
+  rabbitmq:
+    exchange: plugin
+    url: amqp://guest:guest@localhost:5672/%2F
+components:
+  minimessage-support: true
+  disable-shadow-for-heads: true
+config-version: 8
+per-world-playerlist:
+  enabled: false
+  disable-condition: '%world%=ignoredworld|%world%=build'
+  allow-bypass-permission: false
+  shared-playerlist-world-groups:
+    lobby:
+    - lobby1
+    - lobby2
+    minigames:
+    - paintball
+    - bedwars
+compensate-for-packetevents-bug: false
+use-bukkit-permissions-manager: false
+use-online-uuid-in-tablist: true

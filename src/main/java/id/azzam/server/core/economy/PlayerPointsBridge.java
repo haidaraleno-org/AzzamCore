@@ -1,0 +1,46 @@
+package id.azzam.server.core.economy;
+
+import org.bukkit.Bukkit;
+import org.bukkit.plugin.Plugin;
+
+import java.lang.reflect.Method;
+import java.util.UUID;
+
+/**
+ * Calls PlayerPoints 3.3.5 through its public API and leaves its Vault hook disabled.
+ */
+public final class PlayerPointsBridge {
+    private final Object api;
+
+    private PlayerPointsBridge(Object api) {
+        this.api = api;
+    }
+
+    public static PlayerPointsBridge connect() throws ReflectiveOperationException {
+        Plugin plugin = Bukkit.getPluginManager().getPlugin("PlayerPoints");
+        if (plugin == null || !plugin.isEnabled()) {
+            throw new IllegalStateException("PlayerPoints is not enabled.");
+        }
+        // Changed: use the installed plugin's API rather than executing the /points command as console.
+        Object api = plugin.getClass().getMethod("getAPI").invoke(plugin);
+        if (api == null) {
+            throw new IllegalStateException("PlayerPoints returned a null API instance.");
+        }
+        return new PlayerPointsBridge(api);
+    }
+
+    public int balance(UUID playerId) throws ReflectiveOperationException {
+        Object value = api.getClass().getMethod("look", UUID.class).invoke(api, playerId);
+        return ((Number) value).intValue();
+    }
+
+    public boolean give(UUID playerId, int amount) throws ReflectiveOperationException {
+        Object result = api.getClass().getMethod("give", UUID.class, int.class).invoke(api, playerId, amount);
+        return Boolean.TRUE.equals(result);
+    }
+
+    public boolean take(UUID playerId, int amount) throws ReflectiveOperationException {
+        Object result = api.getClass().getMethod("take", UUID.class, int.class).invoke(api, playerId, amount);
+        return Boolean.TRUE.equals(result);
+    }
+}

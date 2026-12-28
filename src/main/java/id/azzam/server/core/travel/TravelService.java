@@ -1,0 +1,151 @@
+package id.azzam.server.core.travel;
+
+import id.azzam.server.core.storage.AtomicYamlStore;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.IOException;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.UUID;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.event.player.PlayerQuitEvent;
+
+/** Public spawn/RTP travel plus the premium spawn-only flight region. */
+public final class TravelService implements Listener {
+    private final JavaPlugin plugin;
+    private final AtomicYamlStore store;
+    // Changed: preserve pre-existing flight state so leaving spawn or disconnecting never strips Creative/Spectator or another plugin's flight.
+    private final Map<UUID, FlightState> flightPlayers = new ConcurrentHashMap<>();
+
+    private record FlightState(boolean allowFlight, boolean flying) {}
+
+    public TravelService(JavaPlugin plugin, AtomicYamlStore store) {
+        this.plugin = plugin;
+        this.store = store;
+    }
+
+    public boolean spawn(Player player) {
+        String worldName = plugin.getConfig().getString("travel.spawn-world", "world");
+        World world = Bukkit.getWorld(worldName);
+        if (world == null) return false;
+        Location location = new Location(world,
+                plugin.getConfig().getDouble("travel.spawn.x", 0.5),
+                plugin.getConfig().getDouble("travel.spawn.y", 72.0),
+                plugin.getConfig().getDouble("travel.spawn.z", 0.5),
+                (float) plugin.getConfig().getDouble("travel.spawn.yaw", 0.0),
+                (float) plugin.getConfig().getDouble("travel.spawn.pitch", 0.0));
+        return player.teleport(location);
+    }
+
+    public String randomTeleport(Player player) {
+        long cooldown = Math.max(0L, plugin.getConfig().getLong("travel.rtp-cooldown-seconds", 300L));
+        try {
+            YamlConfiguration data = store.load();
+            String key = "rtp." + player.getUniqueId() + ".last-at";
+            long now = System.currentTimeMillis();
+            long last = data.getLong(key, 0L);
+            long remaining = cooldown - Math.max(0L, (now - last) / 1000L);
+            if (remaining > 0) return "RTP is on cooldown for another " + remaining + " seconds.";
+
+            String worldName = plugin.getConfig().getString("travel.rtp-world", plugin.getConfig().getString("travel.spawn-world", "world"));
+            World world = Bukkit.getWorld(worldName);
+            if (world == null) return "The RTP world is not loaded.";
+            var border = world.getWorldBorder();
+            double radius = Math.max(1.0, border.getSize() / 2.0 - 8.0);
+            double centerX = border.getCenter().getX();
+            double centerZ = border.getCenter().getZ();
+            for (int attempt = 0; attempt < 64; attempt++) {
+                int x = (int) Math.floor(centerX + ThreadLocalRandom.current().nextDouble(-radius, radius));
+                int z = (int) Math.floor(centerZ + ThreadLocalRandom.current().nextDouble(-radius, radius));
+                int y = world.getHighestBlockYAt(x, z);
+                Block ground = world.getBlockAt(x, y, z);
+                if (!safeGround(ground) || !world.getBlockAt(x, y + 1, z).isPassable()
+                        || !world.getBlockAt(x, y + 2, z).isPassable()) continue;
+                Location destination = new Location(world, x + 0.5, y + 1, z + 0.5, player.getLocation().getYaw(), player.getLocation().getPitch());
+                if (!border.isInside(destination)) continue;
+                if (!player.teleport(destination)) return "RTP could not complete.";
+                data.set(key, now);
+                store.save(data);
+                return "Teleported to a random safe location. RTP cooldown: 5 minutes.";
+            }
+            return "No safe RTP location was found. Try again in a moment.";
+        } catch (IOException error) {
+            plugin.getLogger().severe("RTP state could not be read or saved: " + error.getMessage());
+            return "RTP is temporarily unavailable. Contact staff.";
+        }
+    }
+
+    public String toggleFly(Player player) {
+        if (!player.hasPermission("azzamcore.fly")) return "Flight is available from VIP+ onward.";
+        if (!insideFlyRegion(player.getLocation())) return "Flight is only available in the spawn flight area.";
+        FlightState previous = flightPlayers.remove(player.getUniqueId());
+        if (previous != null) {
+            // Changed: restore the exact allowFlight/flying flags captured before AzzamCore enabled its temporary spawn flight.
+            restoreFlight(player, previous);
+            return "Spawn flight disabled.";
+        }
+        flightPlayers.put(player.getUniqueId(), new FlightState(player.getAllowFlight(), player.isFlying()));
+        player.setAllowFlight(true);
+        player.setFlying(true);
+        return "Spawn flight enabled.";
+    }
+
+    @EventHandler
+    public void onMove(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        if (event.getTo() == null || !flightPlayers.containsKey(player.getUniqueId())) return;
+        if (event.getFrom().getBlockX() == event.getTo().getBlockX()
+                && event.getFrom().getBlockZ() == event.getTo().getBlockZ()
+                && event.getFrom().getWorld().equals(event.getTo().getWorld())) return;
+        boolean stillPermitted = player.hasPermission("azzamcore.fly");
+        boolean stillInsideRegion = insideFlyRegion(event.getTo());
+        if (!stillInsideRegion || !stillPermitted) {
+            // Changed: revoke only AzzamCore-granted flight if the player leaves the spawn area or loses the rank permission.
+            FlightState previous = flightPlayers.remove(player.getUniqueId());
+            if (previous != null) restoreFlight(player, previous);
+            player.sendMessage("§f[AzzamInfo] §7Flight was disabled because you left the spawn area or lost its rank permission.");
+        }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        // Changed: forget AzzamCore-granted flight on disconnect; it cannot be carried outside the spawn region on rejoin.
+        FlightState previous = flightPlayers.remove(event.getPlayer().getUniqueId());
+        if (previous != null) restoreFlight(event.getPlayer(), previous);
+    }
+
+    // Changed: restore the prior flight flags instead of blindly revoking flight that another game mode/plugin already granted.
+    private static void restoreFlight(Player player, FlightState previous) {
+        player.setAllowFlight(previous.allowFlight());
+        player.setFlying(previous.allowFlight() && previous.flying());
+    }
+
+    private boolean insideFlyRegion(Location location) {
+        String spawnWorld = plugin.getConfig().getString("travel.spawn-world", "world");
+        if (location.getWorld() == null || !location.getWorld().getName().equalsIgnoreCase(spawnWorld)) return false;
+        int minX = plugin.getConfig().getInt("travel.fly-region.min-x", -32);
+        int maxX = plugin.getConfig().getInt("travel.fly-region.max-x", 32);
+        int minZ = plugin.getConfig().getInt("travel.fly-region.min-z", -32);
+        int maxZ = plugin.getConfig().getInt("travel.fly-region.max-z", 32);
+        return location.getBlockX() >= minX && location.getBlockX() <= maxX
+                && location.getBlockZ() >= minZ && location.getBlockZ() <= maxZ;
+    }
+
+    private static boolean safeGround(Block block) {
+        Material type = block.getType();
+        return block.getType().isSolid() && type != Material.MAGMA_BLOCK && type != Material.CACTUS
+                && type != Material.CAMPFIRE && type != Material.SOUL_CAMPFIRE
+                && type != Material.FIRE && type != Material.SOUL_FIRE
+                && type != Material.LAVA && type != Material.WATER;
+    }
+}

@@ -1,0 +1,162 @@
+kits:
+  starter:
+    delay: -1
+    items:
+    - stone_sword 1 durability:1 name:&7Starter_Sword
+    - stone_pickaxe 1 efficiency:1 name:&7Starter_Pickaxe
+    - stone_axe 1 efficiency:1 name:&7Starter_Axe
+    - stone_shovel 1 name:&7Starter_Shovel
+    - leather_helmet 1
+    - leather_chestplate 1
+    - leather_leggings 1
+    - leather_boots 1
+    - cooked_beef 16
+    - torch 32
+    - oak_log 16
+    # Changed: starter kit contains no currency; new accounts begin with exactly Rp 0.
+  vip:
+    delay: 259200
+    items:
+    - iron_helmet 1 protection:1 unbreaking:1 name:&aVIP_Helmet
+    - iron_chestplate 1 protection:1 unbreaking:1 name:&aVIP_Chestplate
+    - iron_leggings 1 protection:1 unbreaking:1 name:&aVIP_Leggings
+    - iron_boots 1 protection:1 unbreaking:1 name:&aVIP_Boots
+    - iron_sword 1 sharpness:1 name:&aVIP_Sword
+    - iron_pickaxe 1 efficiency:1 name:&aVIP_Pickaxe
+    - cooked_beef 32
+    - golden_carrot 8
+    - torch 32
+    - oak_log 16
+    - arrow 16
+    - shield 1 unbreaking:1 name:&aVIP_Shield
+    - bow 1 power:1 unbreaking:1 name:&aVIP_Bow
+    - iron_ingot 16
+    - experience_bottle 8
+    - /azzamcore kitpayout {PLAYER} vip
+    - experience_bottle 12
+    - golden_carrot 16
+  vipplus:
+    delay: 259200
+    items:
+    - iron_helmet 1 protection:2 unbreaking:1 name:&bVIP+_Helmet
+    - iron_chestplate 1 protection:2 unbreaking:1 name:&bVIP+_Chestplate
+    - iron_leggings 1 protection:2 unbreaking:1 name:&bVIP+_Leggings
+    - iron_boots 1 protection:2 unbreaking:1 name:&bVIP+_Boots
+    - iron_sword 1 sharpness:2 name:&bVIP+_Sword
+    - iron_pickaxe 1 efficiency:2 name:&bVIP+_Pickaxe
+    - cooked_beef 32
+    - golden_carrot 12
+    - golden_apple 1
+    - torch 32
+    - copper_ingot 16
+    - glass 16
+    - shield 1 unbreaking:2 name:&bVIP+_Shield
+    - crossbow 1 quick_charge:1 unbreaking:1 name:&bVIP+_Crossbow
+    - diamond 2
+    - experience_bottle 12
+    - firework_rocket 12
+    - /azzamcore kitpayout {PLAYER} vipplus
+    - ender_pearl 4
+    - firework_rocket 16
+  mvp:
+    delay: 259200
+    items:
+    - diamond_helmet 1 protection:1 unbreaking:1 name:&dMVP_Helmet
+    - diamond_chestplate 1 protection:1 unbreaking:1 name:&dMVP_Chestplate
+    - diamond_leggings 1 protection:1 unbreaking:1 name:&dMVP_Leggings
+    - diamond_boots 1 protection:1 unbreaking:1 name:&dMVP_Boots
+    - diamond_sword 1 sharpness:2 unbreaking:1 name:&dMVP_Sword
+    - diamond_pickaxe 1 efficiency:2 unbreaking:1 name:&dMVP_Pickaxe
+    - bow 1 power:1 name:&dMVP_Bow
+    - cooked_beef 32
+    - golden_carrot 16
+    - golden_apple 2
+    - arrow 32
+    - redstone 16
+    - lapis_lazuli 16
+    - shield 1 unbreaking:2 name:&dMVP_Shield
+    - diamond_axe 1 efficiency:2 unbreaking:1 name:&dMVP_Axe
+    - ender_pearl 8
+    - experience_bottle 16
+    - obsidian 8
+    - /azzamcore kitpayout {PLAYER} mvp
+    - ender_pearl 12
+    - obsidian 16
+    - experience_bottle 24
+  mvpplus:
+    delay: 259200
+    items:
+    - diamond_helmet 1 protection:2 unbreaking:2 name:&5MVP+_Helmet
+    - diamond_chestplate 1 protection:2 unbreaking:2 name:&5MVP+_Chestplate
+    - diamond_leggings 1 protection:2 unbreaking:2 name:&5MVP+_Leggings
+    - diamond_boots 1 protection:2 unbreaking:2 name:&5MVP+_Boots
+    - diamond_sword 1 sharpness:3 unbreaking:2 name:&5MVP+_Sword
+    - diamond_pickaxe 1 efficiency:3 fortune:1 unbreaking:2 name:&5MVP+_Pickaxe
+    - bow 1 power:2 unbreaking:1 name:&5MVP+_Bow
+    - cooked_beef 32
+    - golden_carrot 24
+    - golden_apple 3
+    - arrow 48
+    - emerald 8
+    - quartz 16
+    - firework_rocket 8
+    - shield 1 unbreaking:3 name:&5MVP+_Shield
+    - trident 1 loyalty:1 unbreaking:1 name:&5MVP+_Trident
+    - ender_pearl 12
+    - experience_bottle 24
+    - obsidian 12
+    - /azzamcore kitpayout {PLAYER} mvpplus
+    - ender_pearl 16
+    - firework_rocket 24
+    - golden_apple 4
+  elite:
+    delay: 259200
+    items:
+    - diamond_helmet 1 protection:3 unbreaking:2 name:&6ELITE_Helmet
+    - diamond_chestplate 1 protection:3 unbreaking:2 name:&6ELITE_Chestplate
+    - diamond_leggings 1 protection:3 unbreaking:2 name:&6ELITE_Leggings
+    - diamond_boots 1 protection:3 unbreaking:2 name:&6ELITE_Boots
+    - diamond_sword 1 sharpness:3 unbreaking:2 name:&6ELITE_Sword
+    - diamond_pickaxe 1 efficiency:4 fortune:2 unbreaking:2 name:&6ELITE_Pickaxe
+    - bow 1 power:3 unbreaking:2 name:&6ELITE_Bow
+    - cooked_beef 48
+    - golden_carrot 32
+    - golden_apple 4
+    - arrow 64
+    - emerald 12
+    - experience_bottle 16
+    - firework_rocket 12
+    - elytra 1 unbreaking:2 name:&6ELITE_Elytra
+    - firework_rocket 32
+    - shield 1 unbreaking:3 name:&6ELITE_Shield
+    - ender_pearl 16
+    - experience_bottle 32
+    - /azzamcore kitpayout {PLAYER} elite
+    - ender_pearl 24
+    - golden_apple 6
+    - shulker_shell 1
+  mythic:
+    delay: 259200
+    items:
+    - diamond_helmet 1 protection:4 unbreaking:3 name:&cMYTHIC_Helmet
+    - diamond_chestplate 1 protection:4 unbreaking:3 name:&cMYTHIC_Chestplate
+    - diamond_leggings 1 protection:4 unbreaking:3 name:&cMYTHIC_Leggings
+    - diamond_boots 1 protection:4 unbreaking:3 name:&cMYTHIC_Boots
+    - diamond_sword 1 sharpness:4 unbreaking:3 name:&cMYTHIC_Sword
+    - diamond_pickaxe 1 efficiency:5 fortune:3 unbreaking:3 name:&cMYTHIC_Pickaxe
+    - bow 1 power:4 unbreaking:3 name:&cMYTHIC_Bow
+    - cooked_beef 64
+    - golden_carrot 48
+    - golden_apple 6
+    - arrow 64
+    - emerald 16
+    - experience_bottle 24
+    - firework_rocket 16
+    - elytra 1 unbreaking:3 mending:1 name:&cMYTHIC_Elytra
+    - firework_rocket 64
+    - experience_bottle 48
+    - /azzamcore kitpayout {PLAYER} mythic
+    - ender_pearl 32
+    - golden_apple 8
+    - shulker_shell 2
+    - firework_rocket 48

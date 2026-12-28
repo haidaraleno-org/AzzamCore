@@ -1,0 +1,66 @@
+kits:
+  starter:
+    delay: -1
+    items:
+      - stone_sword 1 durability:1 name:&7Starter_Sword
+      - stone_pickaxe 1 efficiency:1 name:&7Starter_Pickaxe
+      - stone_axe 1 efficiency:1 name:&7Starter_Axe
+      - stone_shovel 1 name:&7Starter_Shovel
+      - leather_helmet 1
+      - leather_chestplate 1
+      - leather_leggings 1
+      - leather_boots 1
+      - cooked_beef 16
+      - torch 32
+      - oak_log 16
+      - /eco give {PLAYER} 10000
+  vip:
+    delay: 604800
+    items:
+      - cooked_beef 16
+      - torch 16
+      - iron_ingot 3
+      - oak_log 8
+  vipplus:
+    # Changed: premium kits reset weekly and contain common utility supplies rather than cash or combat gear.
+    delay: 604800
+    items:
+      - cooked_beef 16
+      - copper_ingot 6
+      - glass 12
+      - torch 16
+  mvp:
+    delay: 604800
+    items:
+      - cooked_beef 16
+      - iron_ingot 5
+      - redstone 8
+      - lapis_lazuli 5
+  mvpplus:
+    delay: 604800
+    items:
+      - cooked_beef 16
+      - iron_ingot 5
+      - gold_ingot 2
+      - redstone 10
+      - lapis_lazuli 7
+      - obsidian 1
+  elite:
+    delay: 604800
+    items:
+      - cooked_beef 16
+      - iron_ingot 6
+      - gold_ingot 2
+      - redstone 12
+      - lapis_lazuli 8
+      - obsidian 2
+  mythic:
+    delay: 604800
+    items:
+      - cooked_beef 16
+      - iron_ingot 8
+      - gold_ingot 3
+      - redstone 14
+      - lapis_lazuli 10
+      - obsidian 3
+      - ender_pearl 1
