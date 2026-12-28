@@ -9,8 +9,17 @@
     <name>AzzamCore</name>
     <description>UTC economies, dynamic shop pricing, daily rewards, Gems exchange, all-plugin audits, and moderation for AZZAM SERVER.</description>
 
+    <!-- Changed: bind Maven deploy to this repository's organization-level GitHub Packages Maven endpoint. -->
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages - haidaraleno-org</name>
+            <url>https://maven.pkg.github.com/haidaraleno-org/AzzamCore</url>
+        </repository>
+    </distributionManagement>
+
     <properties>
-        <!-- Compile for Java 25 bytecode; the server is running Java 27. -->
+        <!-- Compile for Java 25 bytecode; CI runs JDK 27 to match the server runtime without raising the bytecode floor. -->
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <paper.version>26.3.build.277-stable</paper.version>

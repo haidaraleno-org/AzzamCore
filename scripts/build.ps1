@@ -47,7 +47,18 @@ try {
         throw "Maven reported success but the expected JAR was not created: $jar"
     }
     # Changed: keep UTC/rank checks and run Rupiah formatting, voucher, benefits, and moderation regression tests.
-    $testClasspath = "target/classes;target/test-classes"
+    # Changed: add compile/provided Maven dependencies to test runtime; Bukkit YAML self-tests need Paper API classes.
+    $dependencyClasspathFile = Join-Path $projectRoot "target\test-dependencies.classpath"
+    mvn -q "org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath" "-DincludeScope=compile" "-Dmdep.outputFile=$dependencyClasspathFile"
+    $dependencyClasspathExitCode = $LASTEXITCODE
+    if ($dependencyClasspathExitCode -ne 0 -or -not (Test-Path -LiteralPath $dependencyClasspathFile)) {
+        throw "Could not resolve the Maven compile/provided test classpath (exit code $dependencyClasspathExitCode). Do not install this build."
+    }
+    $dependencyClasspath = (Get-Content -LiteralPath $dependencyClasspathFile -Raw).Trim()
+    if ([string]::IsNullOrWhiteSpace($dependencyClasspath)) {
+        throw "Maven returned an empty compile/provided test classpath. Do not install this build."
+    }
+    $testClasspath = "target/classes;target/test-classes;$dependencyClasspath"
     java -cp $testClasspath id.azzam.server.core.UtcRateMathSelfTest
     $testExitCode = $LASTEXITCODE
     if ($testExitCode -ne 0) {

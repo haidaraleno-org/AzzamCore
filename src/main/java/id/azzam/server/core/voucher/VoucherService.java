@@ -11,6 +11,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.IOException;
 import java.security.SecureRandom;
 import java.time.Instant;
+// Build 13 compile fix: catalog reward lore is loaded and transformed as a typed List<String>.
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
