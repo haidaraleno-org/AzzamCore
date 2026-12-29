@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-/** Public spawn/RTP travel plus the premium spawn-only flight region. */
+/** Public spawn/RTP travel plus rank-based spawn-only and unrestricted flight. */
 public final class TravelService implements Listener {
     private final JavaPlugin plugin;
     private final AtomicYamlStore store;
@@ -86,18 +86,38 @@ public final class TravelService implements Listener {
     }
 
     public String toggleFly(Player player) {
-        if (!player.hasPermission("azzamcore.fly")) return "Flight is available from VIP+ onward.";
-        if (!insideFlyRegion(player.getLocation())) return "Flight is only available in the spawn flight area.";
+        // Changed: MOD and higher bypass the spawn rectangle; VIP+ retain the existing spawn-only permission.
+        boolean unrestricted = player.hasPermission("azzamcore.fly.unrestricted");
+        if (!player.hasPermission("azzamcore.fly") && !unrestricted) return "Flight is available from VIP+ onward.";
+        if (!unrestricted && !insideFlyRegion(player.getLocation())) return "Your rank can only use flight inside the spawn flight area.";
         FlightState previous = flightPlayers.remove(player.getUniqueId());
         if (previous != null) {
-            // Changed: restore the exact allowFlight/flying flags captured before AzzamCore enabled its temporary spawn flight.
+            // Changed: restore the exact allowFlight/flying flags captured before AzzamCore enabled this player's flight.
             restoreFlight(player, previous);
-            return "Spawn flight disabled.";
+            return "Flight disabled.";
         }
         flightPlayers.put(player.getUniqueId(), new FlightState(player.getAllowFlight(), player.isFlying()));
         player.setAllowFlight(true);
         player.setFlying(true);
-        return "Spawn flight enabled.";
+        return unrestricted ? "Unrestricted flight enabled." : "Spawn flight enabled.";
+    }
+
+    // Changed: gate speed settings independently so VIP+ can fly at default speed but only MOD+ can change it.
+    public String currentFlySpeed(Player player) {
+        if (!player.hasPermission("azzamcore.fly.speed")) return "Changing fly speed is available to MOD and above only.";
+        return "Your fly speed is " + FlySpeedMath.fromBukkitSpeed(player.getFlySpeed()) + "/10. Use /fly speed <1-10|reset>.";
+    }
+
+    // Changed: map the familiar 1-10 speed scale to Bukkit's supported fly speed and keep the command self-only.
+    public String setFlySpeed(Player player, String requestedLevel) {
+        if (!player.hasPermission("azzamcore.fly.speed")) return "Changing fly speed is available to MOD and above only.";
+        try {
+            int level = FlySpeedMath.parseLevel(requestedLevel);
+            player.setFlySpeed(FlySpeedMath.toBukkitSpeed(level));
+            return "Fly speed set to " + level + "/10 (" + (level * 10) + "%).";
+        } catch (IllegalArgumentException error) {
+            return error.getMessage() + " Usage: /fly speed <1-10|reset>.";
+        }
     }
 
     @EventHandler
@@ -107,10 +127,12 @@ public final class TravelService implements Listener {
         if (event.getFrom().getBlockX() == event.getTo().getBlockX()
                 && event.getFrom().getBlockZ() == event.getTo().getBlockZ()
                 && event.getFrom().getWorld().equals(event.getTo().getWorld())) return;
+        // Changed: MOD+ can cross world and spawn boundaries; VIP+ flight still ends when they leave the configured region.
+        if (player.hasPermission("azzamcore.fly.unrestricted")) return;
         boolean stillPermitted = player.hasPermission("azzamcore.fly");
         boolean stillInsideRegion = insideFlyRegion(event.getTo());
         if (!stillInsideRegion || !stillPermitted) {
-            // Changed: revoke only AzzamCore-granted flight if the player leaves the spawn area or loses the rank permission.
+            // Changed: revoke only AzzamCore-granted spawn flight if a player leaves the area or loses the rank permission.
             FlightState previous = flightPlayers.remove(player.getUniqueId());
             if (previous != null) restoreFlight(player, previous);
             player.sendMessage("§f[AzzamInfo] §7Flight was disabled because you left the spawn area or lost its rank permission.");

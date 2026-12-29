@@ -1,0 +1,4 @@
+# Build-audit fixture only; do not install this snippet as a full FAWE config.
+region-restrictions: true
+allow-blacklists: true
+worldguard-region-blacklist: true

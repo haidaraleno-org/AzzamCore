@@ -1,12 +1,13 @@
 name: AzzamCore
-version: 0.0.1-13
+version: 0.1.0-alpha.1
 api-version: '26.3'
 main: id.azzam.server.core.AzzamCorePlugin
 author: Haidar Aleno
-description: UTC economy rates, Gems exchange, rewards, premium kits, all-plugin audits, and rank-protected moderation for AZZAM SERVER.
+description: Rupiah and Gems economy, configurable purchase/income taxes, rewards, progression, and moderation for AZZAM SERVER.
 load: POSTWORLD
 depend:
   - PlayerPoints
+  # Changed: VaultUnlocked registers its Bukkit plugin name as "Vault", so Paper must resolve this exact dependency identifier.
   - Vault
 softdepend:
   - Essentials
@@ -104,9 +105,17 @@ permissions:
     default: false
 
   # Changed: MVP+ personal vault feature; capacity tiers are independent explicit nodes.
-  # Changed: VIP+ and higher can use AzzamCore flight only inside the configured spawn region.
+  # Changed: VIP+ keep spawn-region flight; MOD and higher also receive the unrestricted flight nodes below.
   azzamcore.fly:
-    description: Allows toggling flight only inside the spawn flight region.
+    description: Allows rank-based flight, restricted to the spawn region unless unrestricted permission is also granted.
+    default: false
+  # Changed: MOD and above can keep AzzamCore flight enabled across worlds and outside the spawn region.
+  azzamcore.fly.unrestricted:
+    description: Allows unrestricted AzzamCore flight in any world or location.
+    default: false
+  # Changed: only MOD and above may change their own AzzamCore flight speed.
+  azzamcore.fly.speed:
+    description: Allows changing the player's own flight speed with /fly speed.
     default: false
   # Changed: DEV/console can place the built-in quest NPC at the desired world location.
   azzamcore.quest.manage:

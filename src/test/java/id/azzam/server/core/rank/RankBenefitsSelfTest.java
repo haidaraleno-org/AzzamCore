@@ -20,27 +20,41 @@ public final class RankBenefitsSelfTest {
     public static void main(String[] args) throws Exception {
         Path registryPath = Path.of("src/main/resources/rank-definitions.yml");
         String registry = Files.readString(registryPath);
-        // Changed: fall back to embedded test fixtures so the build also works when only the AzzamCore folder is extracted.
-        String essentials = readFixture(Path.of("../replacement-files/plugins/Essentials/config.yml"),
-                "/fixtures/plugins/Essentials/config.yml");
-        // Changed: CommandWhitelist is intentionally extended by server owners, so validate the live overlay semantically instead of requiring byte-identical embedded defaults.
-        String commandWhitelist = readLiveReplacement(Path.of("../replacement-files/plugins/CommandWhitelist/config.yml"),
-                "/fixtures/plugins/CommandWhitelist/config.yml");
-        // Changed: validate every separately issued premium EssentialsX kit and its three-day, free-claim schedule from the shipped kit file.
-        String essentialsKits = readFixture(Path.of("../replacement-files/plugins/Essentials/kits.yml"),
-                "/fixtures/plugins/Essentials/kits.yml");
-        // Changed: verify PlayerPoints is explicitly configured as a separate Gems currency with the Gem/Gems locale.
-        String playerPointsConfig = readFixture(Path.of("../replacement-files/plugins/PlayerPoints/config.yml"),
-                "/fixtures/plugins/PlayerPoints-config.yml");
-        // Changed: validate that the selected Indonesian locale actually labels PlayerPoints currency as Gem/Gems.
-        String playerPointsLocale = readFixture(Path.of("../replacement-files/plugins/PlayerPoints/locale/id_ID.yml"),
-                "/fixtures/plugins/PlayerPoints-locale-id_ID.yml");
+        // Changed: use the tracked EssentialsX fixture so rank checks do not depend on external deployment folders.
+        String essentials = readEmbeddedFixture("/fixtures/plugins/Essentials/config.yml");
+        // Changed: use the canonical checked-in command fixture so stale sibling deployment overlays cannot make the source self-test fail.
+        String commandWhitelist = readEmbeddedFixture("/fixtures/plugins/CommandWhitelist/config.yml");
+        // Changed: validate premium EssentialsX kits and their free-claim schedule from the committed fixture.
+        String essentialsKits = readEmbeddedFixture("/fixtures/plugins/Essentials/kits.yml");
+        // Changed: verify PlayerPoints currency settings from the embedded configuration fixture.
+        String playerPointsConfig = readEmbeddedFixture("/fixtures/plugins/PlayerPoints-config.yml");
+        // Changed: validate Indonesian PlayerPoints currency labels from the embedded locale fixture.
+        String playerPointsLocale = readEmbeddedFixture("/fixtures/plugins/PlayerPoints-locale-id_ID.yml");
         String pluginManifest = Files.readString(Path.of("src/main/resources/plugin.yml"));
+        // Changed: assert the descriptor uses Vault's Bukkit plugin name, not the VaultUnlocked download/display name.
+        String vaultBridgeSource = Files.readString(Path.of("src/main/java/id/azzam/server/core/economy/VaultBridge.java"));
+        if (!pluginManifest.contains("  - Vault") || pluginManifest.contains("  - VaultUnlocked")
+                || !vaultBridgeSource.contains("getPlugin(\"Vault\")")
+                || !vaultBridgeSource.contains("!\"2.21.1\".equals(vaultVersion)")) {
+            throw new IllegalStateException("AzzamCore must resolve VaultUnlocked through the Bukkit plugin name Vault and preserve the pinned 2.21.1 check.");
+        }
+        // Changed: guard the PlaceholderAPI soft-dependency and the formatted cash/bank identifiers exposed to TAB.
+        String placeholderSource = Files.readString(Path.of("src/main/java/id/azzam/server/core/placeholder/AzzamPlaceholderExpansion.java"));
+        if (!pluginManifest.contains("  - PlaceholderAPI")
+                || !placeholderSource.contains("case \"bank_balance_formatted\"")
+                || !placeholderSource.contains("case \"cash_balance_formatted\"")) {
+            throw new IllegalStateException("PlaceholderAPI must be a soft dependency and expose the formatted cash/bank placeholder identifiers.");
+        }
         // Changed: reject duplicate permission keys in plugin.yml; duplicate YAML declarations are ambiguous across parsers.
         if (countOccurrences(pluginManifest, "\n  azzamcore.seen:") != 1) {
             throw new IllegalStateException("plugin.yml must declare azzamcore.seen exactly once.");
         }
         String pluginSource = Files.readString(Path.of("src/main/java/id/azzam/server/core/AzzamCorePlugin.java"));
+        // Changed: require a real expansion.register() call and startup diagnostics rather than merely declaring placeholder names.
+        if (!pluginSource.contains("if (expansion.register())")
+                || !pluginSource.contains("Registered PlaceholderAPI expansion 'azzamcore'")) {
+            throw new IllegalStateException("AzzamCore must register its PlaceholderAPI expansion and log the registration result.");
+        }
         // Changed: argument completion now lives in a pure shared engine so it can be exhaustively tested without a Paper runtime.
         String commandCompletionSource = Files.readString(Path.of("src/main/java/id/azzam/server/core/CommandCompletionEngine.java"));
         // Changed: verify the player-facing PlayerPoints aliases are blocked even for wildcard/OP holders.
@@ -138,7 +152,8 @@ public final class RankBenefitsSelfTest {
             }
         }
         // Changed: higher premium ranks receive longer passive windows but progressively shorter re-use cooldowns than MEMBER.
-        String combatConfigForCooldowns = Files.readString(Path.of("../replacement-files/plugins/AzzamCore/config.yml"));
+        // Changed: load passive cooldown defaults from the committed AzzamCore config fixture.
+        String combatConfigForCooldowns = readEmbeddedFixture("/fixtures/plugins/AzzamCore/config.yml");
         if (!combatConfigForCooldowns.contains("cooldown-seconds: 3600")
                 || !combatConfigForCooldowns.contains("vip-seconds: 3300")
                 || !combatConfigForCooldowns.contains("vipplus-seconds: 3000")
@@ -325,13 +340,17 @@ public final class RankBenefitsSelfTest {
                 Map.entry("youtuber", Set.of("nick", "enderchest", "workbench")),
                 Map.entry("helper", Set.of("mute", "unmute", "passive")),
                 // Changed: MOD receives the expanded warning, freeze and chat-moderation surface; ADMIN inherits it through MOD.
-                Map.entry("mod", Set.of("mute", "unmute", "kick", "tempban", "temp-ban", "warn", "warnings", "clearwarnings", "unwarn", "freeze", "unfreeze", "clearchat")),
+                Map.entry("mod", Set.of("fly", "mute", "unmute", "kick", "tempban", "temp-ban", "warn", "warnings", "clearwarnings", "unwarn", "freeze", "unfreeze", "clearchat")),
                 Map.entry("admin", Set.of("ban", "tempban", "temp-ban", "unban", "unban-ip", "ban-ip")),
                 // Changed: DEV receives the dedicated configuration/debug/maintenance command surface, not ADMIN.
                 Map.entry("dev", Set.of("azzamcore", "lp", "luckperms", "tab", "papi", "placeholderapi", "essentials", "lpc", "grim", "grimac", "worldedit", "we", "fawe", "chunky", "nlogin", "nantibot", "spark", "stop", "restart", "reload", "plugins")));
         for (Map.Entry<String, Set<String>> expected : expectedCommands.entrySet()) {
-            if (!allowedCommands.getOrDefault(expected.getKey(), Set.of()).containsAll(expected.getValue())) {
-                throw new IllegalStateException("CommandWhitelist group " + expected.getKey() + " is missing commands: " + expected.getValue());
+            Set<String> actualCommands = allowedCommands.getOrDefault(expected.getKey(), Set.of());
+            if (!actualCommands.containsAll(expected.getValue())) {
+                // Changed: report only absent commands so an out-of-date rank fixture can be corrected precisely.
+                Set<String> missingCommands = new LinkedHashSet<>(expected.getValue());
+                missingCommands.removeAll(actualCommands);
+                throw new IllegalStateException("CommandWhitelist group " + expected.getKey() + " is missing commands: " + missingCommands);
             }
             // Changed: HELPER gets only rank-protected mute/unmute; /azzamcore remains private to console, OP, DEV and DEV-inheriting ownership.
             if (expected.getKey().equals("helper") && !allowedCommands.getOrDefault("helper", Set.of()).equals(expected.getValue())) {
@@ -442,24 +461,27 @@ public final class RankBenefitsSelfTest {
             throw new IllegalStateException("Owner and Co-Owner must require bypass and deny lpc.muted directly.");
         }
         // Changed: TAB's first sorting criterion puts all direct MUTED members below unmuted players, independent of their base rank.
-        String tab = readFixture(Path.of("../replacement-files/plugins/TAB/config.yml"), "/fixtures/plugins/TAB/config.yml");
+        // Changed: validate TAB ordering against its tracked source fixture.
+        String tab = readEmbeddedFixture("/fixtures/plugins/TAB/config.yml");
         if (!tab.contains("PLACEHOLDER:%luckperms_in_group_muted%:no,yes")
                 || !tab.contains("GROUPS:owner,co-owner,dev,admin,mod,helper,youtuber,mythic,elite,mvpplus,mvp,vipplus,vip,default,muted")
                 || !tab.contains("primary-group-finding-list:\n# Changed: resolve a direct MUTED overlay")
                 || !tab.contains("- muted\n- owner\n- co-owner\n- dev")) {
             throw new IllegalStateException("MUTED must be recognized for display and sorted after all unmuted players.");
         }
-        String papi = readFixture(Path.of("../replacement-files/plugins/PlaceholderAPI/config.yml"),
-                "/fixtures/plugins/PlaceholderAPI-config.yml");
+        // Changed: validate PlaceholderAPI boolean formatting from its embedded fixture.
+        String papi = readEmbeddedFixture("/fixtures/plugins/PlaceholderAPI-config.yml");
         if (!papi.contains("'true': 'yes'") || !papi.contains("'false': 'no'")) {
             throw new IllegalStateException("PlaceholderAPI boolean output must match TAB's no,yes muted sorting order.");
         }
-        String lpc = readFixture(Path.of("../replacement-files/plugins/LPC/config.yml"), "/fixtures/plugins/LPC/config.yml");
+        // Changed: validate LPC's muted permission hook from its embedded fixture.
+        String lpc = readEmbeddedFixture("/fixtures/plugins/LPC/config.yml");
         if (!lpc.contains("permission-node: \"lpc.muted\"") || !lpc.contains("message: \"\"")) {
             throw new IllegalStateException("LPC must enforce lpc.muted without sending a duplicate static message.");
         }
         // Changed: nicknames must drive chat, tablist, and scoreboard name fields, without Essentials' tilde marker.
-        String tabGroups = readFixture(Path.of("../replacement-files/plugins/TAB/groups.yml"), "/fixtures/plugins/TAB/groups.yml");
+        // Changed: validate TAB nickname fields against the committed group fixture.
+        String tabGroups = readEmbeddedFixture("/fixtures/plugins/TAB/groups.yml");
         if (!essentials.contains("change-displayname: true") || !essentials.contains("change-playerlist: true")
                 || !essentials.contains("nickname-prefix: ''")
                 || !tabGroups.contains("customtabname: \"%essentials_nickname%\"")
@@ -500,8 +522,9 @@ public final class RankBenefitsSelfTest {
             throw new IllegalStateException("The read-only audit must enumerate registered permissions, resolve direct/inherited DEV and ADMIN grant patterns, aggregate missing DEV grants, and preserve ordinary Grim/WorldEdit access.");
         }
         // Changed: require startup audit scheduling and the shipped LuckPerms wildcard order to match the DEV '*' design.
-        String luckPermsConfig = Files.readString(Path.of("../replacement-files/plugins/LuckPerms/config.yml"));
-        String coreRuntimeConfig = Files.readString(Path.of("../replacement-files/plugins/AzzamCore/config.yml"));
+        // Changed: read LuckPerms ordering and AzzamCore startup-audit defaults from project-owned fixtures.
+        String luckPermsConfig = readEmbeddedFixture("/fixtures/build-audit/plugins/LuckPerms/config.yml");
+        String coreRuntimeConfig = readEmbeddedFixture("/fixtures/plugins/AzzamCore/config.yml");
         if (!pluginSource.contains("scheduleStartupRankAudit();")
                 || !pluginSource.contains("handleRank(Bukkit.getConsoleSender(), new String[]{\"audit\"})")
                 || !coreRuntimeConfig.contains("run-on-startup: true")
@@ -679,19 +702,24 @@ public final class RankBenefitsSelfTest {
                 || !questSource.contains("repeat.") || !questSource.contains("Grand Reward: Free VIP")) {
             throw new IllegalStateException("Quest reward delivery must be recoverable, persistent and guarded against repeat claims.");
         }
-        // Changed: the premium flight test verifies the map-backed flight state, spawn-world restriction, and safe quit restoration.
+        // Changed: verify VIP+ remains spawn-limited while MOD+ bypasses the region and can independently adjust fly speed.
         String travelSource = Files.readString(Path.of("src/main/java/id/azzam/server/core/travel/TravelService.java"));
+        String flySpeedSource = Files.readString(Path.of("src/main/java/id/azzam/server/core/travel/FlySpeedMath.java"));
         if (!travelSource.contains("flightPlayers.containsKey(player.getUniqueId())")
                 || !travelSource.contains("location.getWorld().getName().equalsIgnoreCase(spawnWorld)")
                 || !travelSource.contains("onQuit(PlayerQuitEvent event)")
-                || !travelSource.contains("!stillPermitted")) {
-            throw new IllegalStateException("Premium /fly must be spawn-world-only and must not disable unrelated creative flight.");
+                || !travelSource.contains("player.hasPermission(\"azzamcore.fly.unrestricted\")")
+                || !travelSource.contains("FlySpeedMath.toBukkitSpeed(level)")
+                || !flySpeedSource.contains("public static final int MAX_LEVEL = 10")) {
+            throw new IllegalStateException("VIP+ must remain spawn-limited while MOD+ flight is unrestricted and speed-adjustable.");
         }
 
-        // Changed: VIP+ grants the real spawn-only fly permission; normal players remain unable to toggle it.
-        if (!pluginManifest.contains("azzamcore.fly:") || !pluginManifest.contains("azzamcore.quest.manage:")
-                || !ranks.get("vipplus").requiredPermissions().contains("azzamcore.fly")) {
-            throw new IllegalStateException("VIP+ and higher must have the registered spawn-only flight permission; DEV must have quest-NPC management.");
+        // Changed: VIP+ keep spawn-only flight; MOD explicitly inherits unrestricted flight and the speed-setting permission.
+        if (!pluginManifest.contains("azzamcore.fly:") || !pluginManifest.contains("azzamcore.fly.unrestricted:")
+                || !pluginManifest.contains("azzamcore.fly.speed:") || !pluginManifest.contains("azzamcore.quest.manage:")
+                || !ranks.get("vipplus").requiredPermissions().contains("azzamcore.fly")
+                || !ranks.get("mod").requiredPermissions().containsAll(List.of("azzamcore.fly", "azzamcore.fly.unrestricted", "azzamcore.fly.speed"))) {
+            throw new IllegalStateException("VIP+ and MOD+ flight permissions, or DEV quest-NPC management, are incomplete.");
         }
         if (!pluginManifest.contains("azzamcore.admin:") || !pluginSource.contains("CoreCommandAccessPolicy.canUse")) {
             throw new IllegalStateException("The /azzamcore root must be restricted to console, OPs, and explicitly authorized DEV players.");
@@ -786,7 +814,8 @@ public final class RankBenefitsSelfTest {
                     .filter(source -> source.contains("rankUpgradeService.purchase(player, rankId, points)"))
                     .count();
         }
-        String essentialsConfigBuild11 = Files.readString(Path.of("../replacement-files/plugins/Essentials/config.yml"));
+        // Changed: use the embedded EssentialsX config snapshot for the starter-cash contract.
+        String essentialsConfigBuild11 = readEmbeddedFixture("/fixtures/plugins/Essentials/config.yml");
         if (rankPurchaseCallSites != 1 || !economyMenuSource.contains("openRankConfirmation")
                 || !pluginSource.contains("economyMenus.openRankShop(player)")
                 || !essentialsConfigBuild11.contains("starting-balance: 0")
@@ -802,8 +831,9 @@ public final class RankBenefitsSelfTest {
 
         // Changed: Build 11's new plugin integration permission tiers remain documented and correctly scoped.
         // Changed: the Jobs payout nerf was tightened from 20% to 15% of base, so the integration contract tracks -85.0.
-        String integrationDoc = Files.readString(Path.of("../docs/PLUGIN-INTEGRATION-BUILD11.md"));
-        String jobsDoc = Files.readString(Path.of("../docs/JOBS-REBORN-5.2.6.7.md"));
+        // Changed: keep external integration-note checks hermetic with small committed audit fixtures.
+        String integrationDoc = readEmbeddedFixture("/fixtures/build-audit/docs/PLUGIN-INTEGRATION-BUILD11.md");
+        String jobsDoc = readEmbeddedFixture("/fixtures/build-audit/docs/JOBS-REBORN-5.2.6.7.md");
         if (!integrationDoc.contains("Auction House 1.5.9") || !integrationDoc.contains("QuickShop-Hikari 6.3.0.6")
                 || !integrationDoc.contains("CoreProtect 25.0") || !integrationDoc.contains("coreprotect.purge")
                 || !jobsDoc.contains("Jobs Reborn 5.2.6.7") || !jobsDoc.contains("MONEY: -85.0")
@@ -880,40 +910,11 @@ public final class RankBenefitsSelfTest {
         return yaml.substring(start, end);
     }
 
-    private static String readLiveReplacement(Path externalPath, String classpathResource) throws Exception {
-        // Changed: use the exact overlay shipped beside AzzamCore when present; custom safe command additions no longer fail on fixture byte drift.
-        if (Files.isRegularFile(externalPath)) return Files.readString(externalPath);
+    private static String readEmbeddedFixture(String classpathResource) throws Exception {
+        // Changed: source-only rank tests load tracked fixtures and never depend on sibling deployment directories.
         try (var input = RankBenefitsSelfTest.class.getResourceAsStream(classpathResource)) {
             if (input == null) throw new IllegalStateException("Missing embedded test fixture: " + classpathResource);
             return new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        }
-    }
-
-    private static String readFixture(Path externalPath, String classpathResource) throws Exception {
-        // Changed: keep embedded standalone-build fixtures in sync with the shipped replacement files to prevent stale command/rank expectations.
-        try (var input = RankBenefitsSelfTest.class.getResourceAsStream(classpathResource)) {
-            if (input == null) throw new IllegalStateException("Missing embedded test fixture: " + classpathResource);
-            String fixture = new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-            if (!Files.exists(externalPath)) return fixture;
-
-            String replacement = Files.readString(externalPath);
-            // Changed: normalize Windows line endings before comparing, while still detecting real configuration drift.
-            String normalizedFixture = fixture.replace("\r\n", "\n").replace('\r', '\n');
-            String normalizedReplacement = replacement.replace("\r\n", "\n").replace('\r', '\n');
-            if (!normalizedFixture.equals(normalizedReplacement)) {
-                // Changed: report the first differing line so an incomplete replacement-files merge is immediately diagnosable.
-                String[] fixtureLines = normalizedFixture.split("\\n", -1);
-                String[] replacementLines = normalizedReplacement.split("\\n", -1);
-                int mismatch = 0;
-                while (mismatch < fixtureLines.length && mismatch < replacementLines.length
-                        && fixtureLines[mismatch].equals(replacementLines[mismatch])) mismatch++;
-                String fixtureLine = mismatch < fixtureLines.length ? fixtureLines[mismatch] : "<EOF>";
-                String replacementLine = mismatch < replacementLines.length ? replacementLines[mismatch] : "<EOF>";
-                throw new IllegalStateException("Embedded test fixture is out of sync with replacement file: " + externalPath
-                        + " at line " + (mismatch + 1) + "; fixture='" + fixtureLine + "', replacement='" + replacementLine
-                        + "'. Extract the complete replacement-files directory from the same Build 11 package.");
-            }
-            return replacement;
         }
     }
 

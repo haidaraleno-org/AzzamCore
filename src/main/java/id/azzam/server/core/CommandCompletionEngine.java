@@ -47,7 +47,14 @@ public final class CommandCompletionEngine {
                 if (args.length == 1) values.addAll(List.of("claim", "info"));
             }
             // Changed: /playtime is argument-free; /seen suggests online names without exposing offline account enumeration.
-            case "playtime", "vault", "quests", "achievements", "spawn", "rtp", "fly", "passive" -> { return List.of(); } // Changed: /passive is a public toggle with no arguments.
+            case "playtime", "vault", "quests", "achievements", "spawn", "rtp", "passive" -> { return List.of(); }
+            // Changed: only MOD+ receive suggestions for the custom /fly speed subcommand and its 1-10 values.
+            case "fly" -> {
+                if (!context.has("azzamcore.fly.speed")) return List.of();
+                if (args.length == 1) values.add("speed");
+                else if (args.length == 2 && args[0].equalsIgnoreCase("speed"))
+                    values.addAll(List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "reset"));
+            }
             // Changed: /bank exposes its GUI by default and completes the optional balance/deposit/withdraw shortcuts.
             case "bank" -> {
                 if (args.length == 1) values.addAll(List.of("balance", "deposit", "withdraw", "transfer"));
@@ -190,9 +197,11 @@ public final class CommandCompletionEngine {
             if (args.length == 3 && args[1].equalsIgnoreCase("spawn") && !context.console()) return List.of("banker", "town-steward", "prospector", "guard");
             if (args.length == 3 && args[1].equalsIgnoreCase("remove")) return List.of("banker", "town-steward", "prospector", "guard", "all");
         }
-        // Changed: DEV can inspect and control the automatically scheduled square Danger Zone.
-        if (area.equals("dangerzone") && (context.console() || context.has("azzamcore.dangerzone.manage")) && args.length == 2)
-            return List.of("status", "start", "stop");
+        // Changed: DEV can inspect/control the Danger Zone and request a clickable center-teleport interaction.
+        if (area.equals("dangerzone") && (context.console() || context.has("azzamcore.dangerzone.manage"))) {
+            if (args.length == 2) return List.of("status", "start", "stop", "teleport");
+            if (args.length == 3 && args[1].equalsIgnoreCase("teleport")) return List.of("confirm");
+        }
         // Changed: quest setup suggestions use the named NPC references rather than generic questline keys.
         if (area.equals("quest") && (context.console() || context.has("azzamcore.quest.manage"))) {
             if (args.length == 2) return List.of("npc");

@@ -5,21 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>id.haidaraleno</groupId>
     <artifactId>azzam-core</artifactId>
-    <version>0.0.1-13</version>
+    <version>0.1.0-alpha.1</version>
     <name>AzzamCore</name>
-    <description>UTC economies, dynamic shop pricing, daily rewards, Gems exchange, all-plugin audits, and moderation for AZZAM SERVER.</description>
-
-    <!-- Changed: bind Maven deploy to this repository's organization-level GitHub Packages Maven endpoint. -->
-    <distributionManagement>
-        <repository>
-            <id>github</id>
-            <name>GitHub Packages - haidaraleno-org</name>
-            <url>https://maven.pkg.github.com/haidaraleno-org/AzzamCore</url>
-        </repository>
-    </distributionManagement>
+    <description>Economy, configurable taxes, shop pricing, progression, Gems exchange, and moderation for AZZAM SERVER.</description>
 
     <properties>
-        <!-- Compile for Java 25 bytecode; CI runs JDK 27 to match the server runtime without raising the bytecode floor. -->
+        <!-- Compile for Java 25 bytecode to match the Paper 26.3 runtime requirement. -->
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <paper.version>26.3.build.277-stable</paper.version>
@@ -38,7 +29,7 @@
     </repositories>
 
     <dependencies>
-        <!-- Paper is provided by the server; Vault and PlayerPoints are accessed through their public APIs at runtime. -->
+        <!-- Changed: Paper supplies the runtime APIs; the VaultUnlocked distribution registers as the Bukkit plugin named Vault. -->
         <!-- Changed: use the public LuckPerms API for read-only rank audits; LuckPerms itself remains server-provided. -->
         <dependency>
             <groupId>net.luckperms</groupId>

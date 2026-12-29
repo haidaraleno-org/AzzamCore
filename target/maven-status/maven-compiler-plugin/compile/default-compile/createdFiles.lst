@@ -7,6 +7,7 @@ id\azzam\server\core\npc\NpcSpawnLocation.class
 id\azzam\server\core\npc\NpcLocationStore$StoredNpc.class
 id\azzam\server\core\util\UtcRateMath.class
 id\azzam\server\core\rank\RankPermissionAuditSummary.class
+id\azzam\server\core\tax\TaxMath.class
 id\azzam\server\core\CommandCompletionEngine.class
 id\azzam\server\core\rank\RankPermissionAuditSummary$GroupSummary.class
 id\azzam\server\core\shop\ShopBuyPriceFileService.class
@@ -16,6 +17,7 @@ id\azzam\server\core\util\RupiahFormatter.class
 id\azzam\server\core\bank\BankAccountUnlockPolicy.class
 id\azzam\server\core\exchange\DailyRateService$RateChange.class
 id\azzam\server\core\AzzamCorePlugin.class
+id\azzam\server\core\tax\TaxMath$Breakdown.class
 id\azzam\server\core\economy\PlayerPointsCommandGuard.class
 id\azzam\server\core\combat\CombatService.class
 id\azzam\server\core\npc\NpcPresentationService$PacketAccess.class
@@ -35,12 +37,14 @@ id\azzam\server\core\reward\ClaimRewardService$Result.class
 id\azzam\server\core\economy\GemsQuantity.class
 id\azzam\server\core\shop\ShopBuyPriceFileService$ApplyResult.class
 id\azzam\server\core\bank\BankNpcService.class
+id\azzam\server\core\travel\FlySpeedMath.class
 id\azzam\server\core\economy\EconomyMenuService$MenuHolder.class
 id\azzam\server\core\exchange\ExchangeService$Result.class
 id\azzam\server\core\shop\ShopBuyPriceFileTransformer$Result.class
 id\azzam\server\core\shop\BuyPriceRateMath.class
 id\azzam\server\core\util\UtcTimestampFormatter.class
 id\azzam\server\core\npc\NpcDialogueMenuService$Page.class
+id\azzam\server\core\tax\TaxMath$IncomeBreakdown.class
 id\azzam\server\core\shop\ShopBuyPriceFileTransformer.class
 id\azzam\server\core\economy\VaultMenuService$Holder.class
 id\azzam\server\core\achievement\AchievementService$Category.class
@@ -68,6 +72,7 @@ id\azzam\server\core\voucher\VoucherService$RedeemResult.class
 id\azzam\server\core\rank\LuckPermsRankAuditor$AuditReport.class
 id\azzam\server\core\tips\TipsService$Tip.class
 id\azzam\server\core\economy\VaultMenuService.class
+id\azzam\server\core\tax\TaxMathSelfTest.class
 id\azzam\server\core\rank\RankCatalog.class
 id\azzam\server\core\bank\CashBankMath.class
 id\azzam\server\core\rank\PluginPermissionAuditPolicy.class
@@ -75,14 +80,17 @@ id\azzam\server\core\achievement\AchievementService.class
 id\azzam\server\core\economy\EconomyMenuService$MenuType.class
 id\azzam\server\core\economy\MoneyLimits.class
 id\azzam\server\core\AzzamCorePlugin$1.class
+id\azzam\server\core\shop\ShopPurchaseTaxListener$Receipt.class
 id\azzam\server\core\voucher\VoucherCodeGenerator.class
 id\azzam\server\core\achievement\AchievementService$Metric.class
+id\azzam\server\core\shop\ShopPurchaseTaxListener.class
 id\azzam\server\core\rank\RankMuteService.class
 id\azzam\server\core\voucher\VoucherCodeSuggestions.class
 id\azzam\server\core\bank\BankMenuService.class
 id\azzam\server\core\combat\CombatPolicyMath.class
 id\azzam\server\core\npc\NpcPresentationService.class
 id\azzam\server\core\npc\NpcDialogueMenuService.class
+id\azzam\server\core\combat\CombatService$DangerZoneBounds.class
 id\azzam\server\core\npc\NpcDialogueMenuService$Holder.class
 id\azzam\server\core\voucher\VoucherService.class
 id\azzam\server\core\voucher\VoucherExpiry$Parsed.class

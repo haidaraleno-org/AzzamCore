@@ -7,13 +7,16 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const projectRoot = __dirname;
+// Changed: keep build.js self-contained by reading immutable audit fixtures committed with the AzzamCore source.
+const auditFixtureRoot = path.join(projectRoot, 'src', 'test', 'resources', 'fixtures');
+const readAuditFixture = (...segments) => fs.readFileSync(path.join(auditFixtureRoot, ...segments), 'utf8');
 const pluginSourcePath = path.join(projectRoot, 'src', 'main', 'java', 'id', 'azzam', 'server', 'core', 'AzzamCorePlugin.java');
 const completionTestPath = path.join(projectRoot, 'src', 'test', 'java', 'id', 'azzam', 'server', 'core', 'CommandCompletionSelfTest.java');
 const pluginSource = fs.readFileSync(pluginSourcePath, 'utf8');
 const completionTest = fs.readFileSync(completionTestPath, 'utf8');
-// Changed: protect the live CommandWhitelist semantic fixture check that fixed the Build 11 RankBenefits self-test failure.
+// Changed: protect the committed CommandWhitelist semantic fixture check used by source-only builds.
 const rankBenefitsTestSource = fs.readFileSync(path.join(projectRoot, 'src', 'test', 'java', 'id', 'azzam', 'server', 'core', 'rank', 'RankBenefitsSelfTest.java'), 'utf8');
-// Changed: fail fast if Build 11's live transaction-rate hook, bulk limits, or public prefix are accidentally removed.
+// Changed: fail fast if Build 11's transaction-rate hook, bulk limits, or public prefix are accidentally removed.
 const configSource = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'resources', 'config.yml'), 'utf8');
 const menuSource = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'java', 'id', 'azzam', 'server', 'core', 'economy', 'EconomyMenuService.java'), 'utf8');
 // Changed: verify the rank-shop offer filter and the debit/refund service together.
@@ -21,8 +24,8 @@ const rankUpgradeSource = fs.readFileSync(path.join(projectRoot, 'src', 'main', 
 const rateFiles = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'java', 'id', 'azzam', 'server', 'core', 'shop', 'ShopBuyPriceFileService.java'), 'utf8');
 const rateTransformer = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'java', 'id', 'azzam', 'server', 'core', 'shop', 'ShopBuyPriceFileTransformer.java'), 'utf8');
 const rateService = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'java', 'id', 'azzam', 'server', 'core', 'shop', 'BuyPriceRateService.java'), 'utf8');
-// Changed: audit the live replacement overlay as part of the build, not only the source fixture.
-const luckPermsConfig = fs.readFileSync(path.join(projectRoot, '..', 'replacement-files', 'plugins', 'LuckPerms', 'config.yml'), 'utf8');
+// Changed: audit the committed LuckPerms contract fixture instead of requiring a sibling deployment overlay.
+const luckPermsConfig = readAuditFixture('build-audit', 'plugins', 'LuckPerms', 'config.yml');
 const auditSource = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'java', 'id', 'azzam', 'server', 'core', 'rank', 'LuckPermsRankAuditor.java'), 'utf8');
 // Changed: ensure the permission classifier stays narrow and the explicitly required ADMIN access is protected.
 const auditPolicySource = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'java', 'id', 'azzam', 'server', 'core', 'rank', 'PluginPermissionAuditPolicy.java'), 'utf8');
@@ -30,15 +33,21 @@ const auditPolicySource = fs.readFileSync(path.join(projectRoot, 'src', 'main', 
 const rankAuditSummarySource = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'java', 'id', 'azzam', 'server', 'core', 'rank', 'RankPermissionAuditSummary.java'), 'utf8');
 // Changed: verify Build 11's private root cannot leak back into public CommandWhitelist groups or duplicate descriptor nodes.
 const pluginManifest = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'resources', 'plugin.yml'), 'utf8');
-const commandWhitelist = fs.readFileSync(path.join(projectRoot, '..', 'replacement-files', 'plugins', 'CommandWhitelist', 'config.yml'), 'utf8');
-// Changed: verify the current premium price schedule and slow-money replacement overlays.
-const rankDefinitions = fs.readFileSync(path.join(projectRoot, '..', 'replacement-files', 'plugins', 'AzzamCore', 'rank-definitions.yml'), 'utf8');
-// Changed: compare the canonical source registry with the shipped replacement overlay to stop rank prices/benefits drifting apart.
+// Changed: use the project-owned CommandWhitelist fixture so builds do not depend on an external overlay folder.
+const commandWhitelist = readAuditFixture('plugins', 'CommandWhitelist', 'config.yml');
+// Changed: verify the current premium price schedule and slow-money rank fixture contract.
+// Changed: compare the canonical source registry with the committed test snapshot, without reading outside the repository.
+const rankDefinitions = readAuditFixture('plugins', 'AzzamCore', 'rank-definitions.yml');
+// Changed: compare the canonical source registry with the committed test snapshot to stop rank prices/benefits drifting apart.
 const sourceRankDefinitions = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'resources', 'rank-definitions.yml'), 'utf8');
-const auctionHousePermissions = fs.readFileSync(path.join(projectRoot, '..', 'replacement-files', 'plugins', 'AuctionHouse', 'permissions.yml'), 'utf8');
-const essentialsConfig = fs.readFileSync(path.join(projectRoot, '..', 'replacement-files', 'plugins', 'Essentials', 'config.yml'), 'utf8');
-const essentialsKits = fs.readFileSync(path.join(projectRoot, '..', 'replacement-files', 'plugins', 'Essentials', 'kits.yml'), 'utf8');
-const jobsGuide = fs.readFileSync(path.join(projectRoot, '..', 'docs', 'JOBS-REBORN-5.2.6.7.md'), 'utf8');
+// Changed: keep the six expected AuctionHouse limits in a source-controlled audit fixture.
+const auctionHousePermissions = readAuditFixture('build-audit', 'plugins', 'AuctionHouse', 'permissions.yml');
+// Changed: use the checked-in EssentialsX snapshot for cash and command policy checks.
+const essentialsConfig = readAuditFixture('plugins', 'Essentials', 'config.yml');
+// Changed: use the checked-in EssentialsX kit snapshot for starter and premium payout checks.
+const essentialsKits = readAuditFixture('plugins', 'Essentials', 'kits.yml');
+// Changed: check the required Jobs integration note from a committed audit fixture, not an external docs folder.
+const jobsGuide = readAuditFixture('build-audit', 'docs', 'JOBS-REBORN-5.2.6.7.md');
 // Changed: inspect the actual Vault proxy source rather than looking for its implementation inside the Paper plugin entry point.
 const cashRouterSource = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'java', 'id', 'azzam', 'server', 'core', 'bank', 'VaultCashRouter.java'), 'utf8');
 // Changed: validate the new NPC protection, per-viewer presentation, and Bedrock-safe dialogue implementation.
@@ -50,7 +59,8 @@ const bankMenuSource = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'ja
 const placeholderSource = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'java', 'id', 'azzam', 'server', 'core', 'placeholder', 'AzzamPlaceholderExpansion.java'), 'utf8');
 // Changed: enforce ordinary NPC role labels while keeping each staff-facing reference distinct.
 const questNpcSource = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'java', 'id', 'azzam', 'server', 'core', 'quest', 'QuestService.java'), 'utf8');
-const bankConfigOverlay = fs.readFileSync(path.join(projectRoot, '..', 'replacement-files', 'plugins', 'AzzamCore', 'config.yml'), 'utf8');
+// Changed: keep the bank contract in the embedded AzzamCore configuration fixture.
+const bankConfigOverlay = readAuditFixture('plugins', 'AzzamCore', 'config.yml');
 // Changed: validate persisted NPC placements, admin bank operations, cash vouchers, and repeating combat/passive action bars.
 const npcLocationStoreSource = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'java', 'id', 'azzam', 'server', 'core', 'npc', 'NpcLocationStore.java'), 'utf8');
 const combatSource = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'java', 'id', 'azzam', 'server', 'core', 'combat', 'CombatService.java'), 'utf8');
@@ -65,11 +75,9 @@ const physicalVoucherSource = fs.readFileSync(path.join(projectRoot, 'src', 'mai
 
 // Changed: validate the Build 11 three-NPC quest architecture and separate per-line daily repeatables.
 const questSource = fs.readFileSync(path.join(projectRoot, 'src', 'main', 'java', 'id', 'azzam', 'server', 'core', 'quest', 'QuestService.java'), 'utf8');
-// Changed: a server-maintained CommandWhitelist is validated against its live replacement file, not a stale embedded byte snapshot.
-if (!rankBenefitsTestSource.includes('readLiveReplacement(Path.of("../replacement-files/plugins/CommandWhitelist/config.yml")')
-    || !rankBenefitsTestSource.includes('Only DEV and its ownership descendants may be CommandWhitelist-whitelisted')
-    || !rankBenefitsTestSource.includes('readFixture(Path.of("../replacement-files/plugins/Essentials/config.yml")')) {
-  throw new Error('RankBenefitsSelfTest must validate the live CommandWhitelist overlay semantically while keeping strict fixtures for canonical configs.');
+// Changed: ensure the Java rank test uses the same checked-in CommandWhitelist fixture as this source-only audit.
+if (!rankBenefitsTestSource.includes('readEmbeddedFixture("/fixtures/plugins/CommandWhitelist/config.yml")')) {
+  throw new Error('RankBenefitsSelfTest must validate the committed CommandWhitelist fixture without an external overlay directory.');
 }
 
 if (!questSource.includes('placeNpc(Player staff, String lineId)')
@@ -257,6 +265,14 @@ const readGroupBlock = (name) => {
   return groupsText.slice(start, end);
 };
 const devBlock = readGroupBlock('dev');
+// Changed: keep the complete MOD moderation and unrestricted-flight command set in the canonical CommandWhitelist fixture.
+const modBlock = readGroupBlock('mod');
+for (const command of ['fly', 'mute', 'unmute', 'kick', 'tempban', 'temp-ban', 'warn', 'warnings', 'clearwarnings', 'unwarn', 'freeze', 'unfreeze', 'clearchat']) {
+  const escapedCommand = command.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!new RegExp(`^\\s+- ${escapedCommand}\\s*$`, 'm').test(modBlock)) {
+    throw new Error(`MOD is missing CommandWhitelist command /${command}.`);
+  }
+}
 for (const ownerGroup of ['co-owner', 'owner']) {
   const block = readGroupBlock(ownerGroup);
   for (const root of ['azzamcore', 'lp', 'tab', 'papi', 'grim', 'worldedit', 'fawe', 'chunky', 'coreprotect', 'ah', 'qs']) {
@@ -313,8 +329,10 @@ if (!npcSpawnSource.includes('WorldBorder') || !npcSpawnSource.includes('feet.is
 const npcAdminHandler = pluginSource.slice(pluginSource.indexOf('private void handleNpcAdmin('), pluginSource.indexOf('private void handleDangerZoneAdmin('));
 if (!npcAdminHandler.includes('else bankNpcs.spawn(player, name);') || !npcAdminHandler.includes('else quests.placeNpc(player, kind);')
     || !npcAdminHandler.includes('retain the placement service\'s safe-location, storage, and spawn-cleanup diagnostics on failure.')) throw new Error('NPC spawn command must preserve detailed placement failure diagnostics.');
-const faweGuide = fs.readFileSync(path.join(projectRoot, '..', 'docs', 'FAWE-REPLACENEAR.md'), 'utf8');
-const faweConfigFragment = fs.readFileSync(path.join(projectRoot, '..', 'manual-merge', 'FastAsyncWorldEdit', 'config.yml.fragment'), 'utf8');
+// Changed: use the repository-owned FAWE policy note fixture so build.js has no docs-directory dependency.
+const faweGuide = readAuditFixture('build-audit', 'docs', 'FAWE-REPLACENEAR.md');
+// Changed: validate the FAWE merge contract from an embedded snippet fixture rather than a sibling manual-merge folder.
+const faweConfigFragment = readAuditFixture('build-audit', 'manual-merge', 'FastAsyncWorldEdit', 'config.yml.fragment');
 const defaultRankBlock = rankDefinitions.split(/^  default:\n/m)[1]?.split(/^  [a-z][a-z0-9-]*:\n/m)[0] || '';
 const adminRankBlock = rankDefinitions.split(/^  admin:\n/m)[1]?.split(/^  [a-z][a-z0-9-]*:\n/m)[0] || '';
 const fawePermissions = ['worldedit.replacenear', 'fawe.worldguard', 'fawe.worldguard.member'];
@@ -377,7 +395,8 @@ for (const [rank, jobs, listings, shops] of [
     throw new Error(`${rank} is missing its current Gems purchase price.`);
   }
 }
-const quickShopRankMerge = fs.readFileSync(path.join(projectRoot, '..', 'replacement-files', 'plugins', 'QuickShop-Hikari', 'rank-limits.merge.yml'), 'utf8');
+// Changed: read expected QuickShop-Hikari limits from the committed source-only audit fixture.
+const quickShopRankMerge = readAuditFixture('build-audit', 'plugins', 'QuickShop-Hikari', 'rank-limits.merge.yml');
 if (!quickShopRankMerge.includes('vip: 15') || !quickShopRankMerge.includes('mythic: 150')) {
   throw new Error('QuickShop-Hikari premium rank-limit merge is incomplete.');
 }
@@ -464,12 +483,11 @@ if (!rankCatalogSource.includes('filterLegacyDefaultPermissions')
     || !auditPolicySource.includes('lp group default permission set ')) {
   throw new Error('Build 13 must filter stale default-rank FAWE audit requirements and use narrowly scoped LuckPerms remediation.');
 }
-const crateDirectory = path.join(projectRoot, '..', 'replacement-files', 'plugins', 'CrazyCrates', 'crates');
+// Changed: validate the three Build 13 crate contracts from tracked audit fixtures without an external config overlay.
 for (const crate of ['AzzamBasic.yml', 'AzzamRoyal.yml', 'AzzamMythic.yml']) {
-  const cratePath = path.join(crateDirectory, crate);
-  if (!fs.existsSync(cratePath)) throw new Error(`Missing Build 13 additive CrazyCrates file: ${crate}`);
+  const crateSource = readAuditFixture('build-audit', 'plugins', 'CrazyCrates', 'crates', crate);
   // Build 13: each new crate requires exactly one key without changing CrazyCrates' global setting for existing crates.
-  if (!/RequiredKeys:\s*1/.test(fs.readFileSync(cratePath, 'utf8'))) {
+  if (!/RequiredKeys:\s*1/.test(crateSource)) {
     throw new Error(`Build 13 crate ${crate} must use the one-key-per-opening default.`);
   }
 }

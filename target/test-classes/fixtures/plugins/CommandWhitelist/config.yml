@@ -28,6 +28,8 @@ command_denied_sound:
 groups:
   default:
     commands:
+    # Changed: /mail is a public utility for every rank, not a VIP-only command.
+    - mail
     - help
     - sb
     - spawn
@@ -92,7 +94,6 @@ groups:
     - ptime
     - pweather
     - ignore
-    - mail
     - more
     - afk
     - vault
@@ -108,7 +109,6 @@ groups:
     - anvil
     - cartographytable
     - jump
-    - feed
     - fly
     subcommands:
     - kit vipplus
@@ -121,6 +121,8 @@ groups:
     - seen
     - vault
     - feed
+    # Changed: /heal belongs to MVP alongside /feed, matching the rank permission registry.
+    - heal
     - grindstone
     - loom
     - disposal
@@ -131,8 +133,10 @@ groups:
 
   mvpplus:
     commands:
-    - repair
+    # Changed: higher premium tiers explicitly retain the inherited MVP recovery commands.
+    - feed
     - heal
+    - repair
     - stonecutter
     - smithingtable
     - fly
@@ -141,6 +145,9 @@ groups:
 
   elite:
     commands:
+    # Changed: higher premium tiers explicitly retain the inherited MVP recovery commands.
+    - feed
+    - heal
     - repair
     - itemdb
     - ext
@@ -150,6 +157,9 @@ groups:
 
   mythic:
     commands:
+    # Changed: higher premium tiers explicitly retain the inherited MVP recovery commands.
+    - feed
+    - heal
     - tpr
     - repair
     - recipe
@@ -164,11 +174,14 @@ groups:
     - workbench
   helper:
     commands:
-    # Changed: Helper receives limited rank-protected moderation, not kick/ban or EssentialsX moderation.
+    # Changed: HELPER has limited mute/unmute and the rank-gated passive-mode toggle, but no kick/ban access.
     - mute
     - unmute
+    - passive
   mod:
     commands:
+    # Changed: MOD and higher can use unrestricted AzzamCore flight outside the spawn region.
+    - fly
     # Changed: Build 11 retains persistent warn history, latest-warning removal, freeze, and chat-clear tools.
     - warn
     - warnings

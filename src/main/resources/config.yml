@@ -112,6 +112,21 @@ audit:
   run-on-startup: true
   startup-delay-ticks: 60
 
+# Changed: independent fixed-percentage taxes for Rupiah shop purchases and Vault-backed income.
+# The defaults model broad Indonesian non-luxury PPN (effective 11%) and the first PPh 21 bracket (5%).
+# These are gameplay rules, not a legal tax calculator; server owners can configure each section separately.
+taxes:
+  shop-purchases:
+    enabled: true
+    # Changed: receipt shows the untaxed shop price before this tax is added at checkout.
+    rate-percent: 11.0
+    notify-player: true
+  vault-income:
+    enabled: true
+    # Changed: withhold income tax after the existing server-income multiplier is applied.
+    rate-percent: 5.0
+    notify-player: true
+
 # Changed: Vault balance is spendable cash; server-generated overflow is redirected to bank.yml.
 economy:
   cash-cap: 1000000

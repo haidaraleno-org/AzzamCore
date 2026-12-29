@@ -74,6 +74,11 @@ public final class CombatService implements Listener {
     private double dangerCenterX;
     private double dangerCenterZ;
     private int dangerRadius;
+    // Changed: this scoped marker lets the DEV's explicit teleport-into-zone action work without weakening ordinary combat teleport restrictions.
+    private final ThreadLocal<UUID> dangerZoneAdminTeleport = new ThreadLocal<>();
+
+    // Changed: return the active zone's horizontal X/Z bounds and a fresh safe center destination for the admin interaction.
+    public record DangerZoneBounds(String worldName, double minX, double minZ, double maxX, double maxZ, Location center) {}
 
     public CombatService(JavaPlugin plugin, AtomicYamlStore store, BankService bank, VaultBridge economy) throws IOException {
         this.plugin = plugin;
@@ -346,6 +351,9 @@ public final class CombatService implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onCombatTeleport(PlayerTeleportEvent event) {
+        // Changed: only the synchronous, DEV-authorized teleport into the active Danger Zone bypasses the normal combat teleport lock.
+        UUID adminTeleportPlayer = dangerZoneAdminTeleport.get();
+        if (adminTeleportPlayer != null && adminTeleportPlayer.equals(event.getPlayer().getUniqueId())) return;
         if (!plugin.getConfig().getBoolean("combat.enabled", true) || !isCombatTagged(event.getPlayer())) return;
         // Changed: teleport escapes are disabled by default even for portals; the opt-in exception is configurable for servers that prefer it.
         boolean allowPortals = plugin.getConfig().getBoolean("combat.allow-natural-portals-during-combat", false);
@@ -699,6 +707,34 @@ public final class CombatService implements Listener {
     public synchronized String dangerZoneStatus() {
         if (!dangerActive) return "Danger Zone inactive. Next automatic start in " + formatDuration(Math.max(0L, nextDangerAt - System.currentTimeMillis())) + ".";
         return "Danger Zone active in " + dangerWorld + " (coordinates hidden); ends in " + formatDuration(Math.max(0L, dangerEndsAt - System.currentTimeMillis())) + ".";
+    }
+
+    // Changed: expose exact active X/Z boundaries only to the already permission-checked admin command; the zone remains hidden from public announcements.
+    public synchronized DangerZoneBounds dangerZoneBounds() {
+        if (!dangerActive) return null;
+        World world = Bukkit.getWorld(dangerWorld);
+        if (world == null) return null;
+        int blockX = (int) Math.floor(dangerCenterX);
+        int blockZ = (int) Math.floor(dangerCenterZ);
+        Location center = new Location(world, dangerCenterX, world.getHighestBlockYAt(blockX, blockZ) + 1.0, dangerCenterZ);
+        return new DangerZoneBounds(dangerWorld,
+                dangerCenterX - dangerRadius, dangerCenterZ - dangerRadius,
+                dangerCenterX + dangerRadius, dangerCenterZ + dangerRadius, center);
+    }
+
+    // Changed: send the authorized player to the current zone center and narrowly bypass only this teleport's combat-tag cancellation.
+    public synchronized boolean teleportToDangerZoneCenter(Player player) {
+        if (player == null || !player.isOnline()) return false;
+        DangerZoneBounds bounds = dangerZoneBounds();
+        if (bounds == null) return false;
+        UUID previous = dangerZoneAdminTeleport.get();
+        dangerZoneAdminTeleport.set(player.getUniqueId());
+        try {
+            return player.teleport(bounds.center());
+        } finally {
+            if (previous == null) dangerZoneAdminTeleport.remove();
+            else dangerZoneAdminTeleport.set(previous);
+        }
     }
 
     private long intervalMillis() {

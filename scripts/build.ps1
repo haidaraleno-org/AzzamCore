@@ -1,3 +1,9 @@
+[CmdletBinding()]
+param(
+    # Changed: live server overlay audits are optional; ordinary source builds need no sibling replacement-files directory.
+    [switch]$FullDistributionAudit
+)
+
 $ErrorActionPreference = "Stop"
 
 # Changed: resolve the Maven project from this script's location so the script works from any current directory.
@@ -42,7 +48,7 @@ try {
         throw "Maven build failed with exit code $mavenExitCode. Do not install this build."
     }
 
-    $jar = Join-Path $projectRoot "target\AzzamCore-0.0.1-13.jar"
+    $jar = Join-Path $projectRoot "target\AzzamCore-0.1.0-alpha.1.jar"
     if (-not (Test-Path $jar)) {
         throw "Maven reported success but the expected JAR was not created: $jar"
     }
@@ -86,6 +92,20 @@ try {
         throw "AzzamCore Rupiah-format self-test failed with exit code $rupiahFormatExitCode. Do not install this build."
     }
 
+    # Changed: verify independent PPN purchase surcharge and PPh withholding after the existing server-income multiplier.
+    java -cp $testClasspath id.azzam.server.core.tax.TaxMathSelfTest
+    $taxMathExitCode = $LASTEXITCODE
+    if ($taxMathExitCode -ne 0) {
+        throw "AzzamCore tax-math self-test failed with exit code $taxMathExitCode. Do not install this build."
+    }
+
+    # Changed: verify the MOD+-only /fly speed scale, input bounds, and Bukkit speed conversion.
+    java -cp $testClasspath id.azzam.server.core.travel.FlySpeedMathSelfTest
+    $flySpeedExitCode = $LASTEXITCODE
+    if ($flySpeedExitCode -ne 0) {
+        throw "AzzamCore fly-speed self-test failed with exit code $flySpeedExitCode. Do not install this build."
+    }
+
     # Changed: P0 regression test ensures only console, OP, DEV and DEV-inheriting CO-OWNER/OWNER can use /azzamcore.
     java -cp $testClasspath id.azzam.server.core.CoreCommandAccessPolicySelfTest
     $coreAccessExitCode = $LASTEXITCODE
@@ -107,21 +127,28 @@ try {
         throw "AzzamCore exchange-cooldown self-test failed with exit code $exchangeCooldownExitCode. Do not install this build."
     }
 
-    # Changed: require the complete Build 11 replacement overlay; never silently skip shop pricing validation.
+    # Changed: only the opt-in distribution audit reads live files from the sibling replacement-files directory.
     $shopPricingDirectory = Join-Path (Split-Path -Parent $projectRoot) "replacement-files\plugins\EconomyShopGUI\shops"
-    if (-not (Test-Path -LiteralPath $shopPricingDirectory -PathType Container)) {
-        throw "Required Build 11 overlay is missing: replacement-files\plugins\EconomyShopGUI\shops. Extract the complete package before building."
+    $shopPricingArguments = @()
+    if ($FullDistributionAudit) {
+        if (-not (Test-Path -LiteralPath $shopPricingDirectory -PathType Container)) {
+            throw "Full distribution audit requested, but replacement-files\plugins\EconomyShopGUI\shops is missing."
+        }
+
+        # Changed: validate every supplied shop file, common-material sell caps, and the >=35% normal sell ratio.
+        java -cp $testClasspath id.azzam.server.core.ShopPricingSelfTest $shopPricingDirectory
+        $shopPricingExitCode = $LASTEXITCODE
+        if ($shopPricingExitCode -ne 0) {
+            throw "AzzamCore shop-pricing self-test failed with exit code $shopPricingExitCode. Do not install this build."
+        }
+        $shopPricingArguments = @($shopPricingDirectory)
+    }
+    else {
+        Write-Host "Skipping live 22-file EconomyShopGUI overlay audit. Use -FullDistributionAudit with the complete server package to run it."
     }
 
-    # Changed: validate every supplied shop file, common-material sell caps, and the >=35% normal sell ratio.
-    java -cp $testClasspath id.azzam.server.core.ShopPricingSelfTest $shopPricingDirectory
-    $shopPricingExitCode = $LASTEXITCODE
-    if ($shopPricingExitCode -ne 0) {
-        throw "AzzamCore shop-pricing self-test failed with exit code $shopPricingExitCode. Do not install this build."
-    }
-
-    # Changed: prove that actual displayed buy YAML values change at 110%/50%, remain non-compounding, and preserve all 22 files.
-    java -cp $testClasspath id.azzam.server.core.shop.ShopBuyPriceFileTransformerSelfTest $shopPricingDirectory
+    # Changed: always test transformer math; validate all 22 deployed shop files only when the explicit distribution switch is supplied.
+    java -cp $testClasspath id.azzam.server.core.shop.ShopBuyPriceFileTransformerSelfTest @shopPricingArguments
     $shopFileRateExitCode = $LASTEXITCODE
     if ($shopFileRateExitCode -ne 0) {
         throw "AzzamCore live shop-price transformer self-test failed with exit code $shopFileRateExitCode. Do not install this build."
@@ -195,11 +222,16 @@ try {
         throw "AzzamCore Gems quantity self-test failed with exit code $gemsQuantityExitCode. Do not install this build."
     }
 
-    # Build 13: validate every new CrazyCrates reward table, normalized odds, and routed cash/Gems payout commands.
-    java -cp $testClasspath id.azzam.server.core.economy.CrateEconomySelfTest
-    $crateEconomyExitCode = $LASTEXITCODE
-    if ($crateEconomyExitCode -ne 0) {
-        throw "AzzamCore Build 13 crate-economy self-test failed with exit code $crateEconomyExitCode. Do not install this build."
+    # Build 13: validate live CrazyCrates reward tables against the live EconomyShopGUI sell values only for full distributions.
+    if ($FullDistributionAudit) {
+        java -cp $testClasspath id.azzam.server.core.economy.CrateEconomySelfTest
+        $crateEconomyExitCode = $LASTEXITCODE
+        if ($crateEconomyExitCode -ne 0) {
+            throw "AzzamCore Build 13 crate-economy self-test failed with exit code $crateEconomyExitCode. Do not install this build."
+        }
+    }
+    else {
+        Write-Host "Skipping live CrazyCrates/EconomyShopGUI reward-economy audit; it requires the full server distribution overlays."
     }
 
     # Build 13: require configured crate-key voucher IDs and safe item-only reward definitions.

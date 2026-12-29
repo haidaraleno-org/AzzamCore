@@ -44,8 +44,12 @@ C:\Programming\minecraft_server\AzzamCore\src\main\java\id\azzam\server\core\sho
 C:\Programming\minecraft_server\AzzamCore\src\main\java\id\azzam\server\core\shop\EconomyShopGuiRateListener.java
 C:\Programming\minecraft_server\AzzamCore\src\main\java\id\azzam\server\core\shop\ShopBuyPriceFileService.java
 C:\Programming\minecraft_server\AzzamCore\src\main\java\id\azzam\server\core\shop\ShopBuyPriceFileTransformer.java
+C:\Programming\minecraft_server\AzzamCore\src\main\java\id\azzam\server\core\shop\ShopPurchaseTaxListener.java
 C:\Programming\minecraft_server\AzzamCore\src\main\java\id\azzam\server\core\storage\AtomicYamlStore.java
+C:\Programming\minecraft_server\AzzamCore\src\main\java\id\azzam\server\core\tax\TaxMath.java
+C:\Programming\minecraft_server\AzzamCore\src\main\java\id\azzam\server\core\tax\TaxMathSelfTest.java
 C:\Programming\minecraft_server\AzzamCore\src\main\java\id\azzam\server\core\tips\TipsService.java
+C:\Programming\minecraft_server\AzzamCore\src\main\java\id\azzam\server\core\travel\FlySpeedMath.java
 C:\Programming\minecraft_server\AzzamCore\src\main\java\id\azzam\server\core\travel\TravelService.java
 C:\Programming\minecraft_server\AzzamCore\src\main\java\id\azzam\server\core\util\RupiahFormatter.java
 C:\Programming\minecraft_server\AzzamCore\src\main\java\id\azzam\server\core\util\UtcRateMath.java

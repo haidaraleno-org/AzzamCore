@@ -1,17 +1,18 @@
 package id.azzam.server.core.economy;
 
-import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
-import org.bukkit.plugin.RegisteredServiceProvider;
-import org.bukkit.plugin.java.JavaPlugin;
 import id.azzam.server.core.bank.BankService;
 import id.azzam.server.core.bank.VaultCashRouter;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.RegisteredServiceProvider;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.lang.reflect.Method;
 
 /**
- * Uses the Vault Economy service without bundling or replacing VaultUnlocked.
- * The configured Rupiah provider remains the server's existing economy provider.
+ * Uses the Vault Economy service without bundling or replacing the installed Vault-compatible bridge.
+ * The VaultUnlocked distribution registers under Bukkit's plugin name "Vault"; the configured Rupiah provider remains unchanged.
  */
 public final class VaultBridge {
     // Changed: retain the public compatibility constant while sharing its value with the bank ledger.
@@ -28,6 +29,15 @@ public final class VaultBridge {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static VaultBridge connect() throws ReflectiveOperationException {
+        // Changed: look up the real Bukkit plugin identifier; the VaultUnlocked 2.21.1 JAR registers as "Vault".
+        Plugin vaultPlugin = Bukkit.getPluginManager().getPlugin("Vault");
+        if (vaultPlugin == null || !vaultPlugin.isEnabled()) {
+            throw new IllegalStateException("Vault is required. Install the VaultUnlocked 2.21.1 build that registers its Bukkit plugin name as 'Vault'.");
+        }
+        String vaultVersion = vaultPlugin.getDescription().getVersion();
+        if (!"2.21.1".equals(vaultVersion)) {
+            throw new IllegalStateException("AzzamCore requires Vault 2.21.1 (VaultUnlocked distribution); found " + vaultVersion + ".");
+        }
         Class<?> economyType = Class.forName("net.milkbowl.vault.economy.Economy");
         Class<?> responseType = Class.forName("net.milkbowl.vault.economy.EconomyResponse");
         RegisteredServiceProvider registration = Bukkit.getServicesManager().getRegistration((Class) economyType);

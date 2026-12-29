@@ -22,6 +22,8 @@ import id.azzam.server.core.placeholder.AzzamPlaceholderExpansion;
 import id.azzam.server.core.travel.TravelService;
 import id.azzam.server.core.shop.BuyPriceRateService;
 import id.azzam.server.core.shop.ShopBuyPriceFileService;
+// Changed: apply the configurable PPN surcharge to Vault purchases after EconomyShopGUI finishes enabling.
+import id.azzam.server.core.shop.ShopPurchaseTaxListener;
 import id.azzam.server.core.reward.ClaimRewardService;
 import id.azzam.server.core.moderation.ModerationRecordService;
 import id.azzam.server.core.exchange.DailyRateService;
@@ -134,6 +136,8 @@ public final class AzzamCorePlugin extends JavaPlugin implements Listener {
     private BuyPriceRateService shopBuyRates;
     // Changed: maintain original shop buy values separately so UTC/manual rates update every visible item price without compounding.
     private ShopBuyPriceFileService shopBuyPriceFiles;
+    // Changed: retain the optional EconomyShopGUI hook so /azzamcore reload can retry registration if the shop was unavailable.
+    private ShopPurchaseTaxListener shopPurchaseTax;
     private ClaimRewardService claimRewards;
     private ModerationRecordService moderationRecords;
     private final Set<UUID> frozenPlayers = ConcurrentHashMap.newKeySet();
@@ -191,8 +195,14 @@ public final class AzzamCorePlugin extends JavaPlugin implements Listener {
             // Changed: open a rank-scaled persistent vault without requiring a third-party vault plugin.
             vaultMenus = new VaultMenuService(this, new AtomicYamlStore(getDataFolder().toPath().resolve("vaults.yml")));
             Bukkit.getPluginManager().registerEvents(vaultMenus, this);
-            // Changed: defer the initial rate application one tick so EconomyShopGUI has completed startup; this updates visible YAML prices and actual transaction prices together.
-            Bukkit.getScheduler().runTask(this, () -> applyCurrentShopBuyRate());
+            // Changed: defer shop-price updates and PPN event registration until the loadbefore EconomyShopGUI plugins have enabled.
+            Bukkit.getScheduler().runTask(this, () -> {
+                applyCurrentShopBuyRate();
+                shopPurchaseTax = new ShopPurchaseTaxListener(this);
+                if (getConfig().getBoolean("taxes.shop-purchases.enabled", true) && !shopPurchaseTax.register()) {
+                    getLogger().warning("PPN is enabled but the EconomyShopGUI purchase hook could not be registered; Rupiah shop purchases will not receive the tax until the hook is available.");
+                }
+            });
             // Changed: disable PlayerPoints command executors at the command-map level and guard raw player/server command events; keep only its internal API.
             PlayerPointsCommandGuard pointsCommandGuard = new PlayerPointsCommandGuard();
             if (!pointsCommandGuard.disablePluginCommands()) {
@@ -229,9 +239,16 @@ public final class AzzamCorePlugin extends JavaPlugin implements Listener {
             // Changed: combat tags, passive protection, danger zones, combat-log debt and unique cash notes share one persistent state file.
             combat = new CombatService(this, new AtomicYamlStore(getDataFolder().toPath().resolve("combat.yml")), bankService, economy);
             Bukkit.getPluginManager().registerEvents(combat, this);
-            // Changed: TAB receives exact cash/bank values through PlaceholderAPI when that optional plugin is installed.
+            // Changed: report whether PlaceholderAPI accepted AzzamCore's expansion so unresolved TAB values are diagnosable at startup.
             if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
-                new AzzamPlaceholderExpansion(this, bankService, economy).register();
+                AzzamPlaceholderExpansion expansion = new AzzamPlaceholderExpansion(this, bankService, economy);
+                if (expansion.register()) {
+                    getLogger().info("Registered PlaceholderAPI expansion 'azzamcore' (cash_balance_formatted, bank_balance_formatted).");
+                } else {
+                    getLogger().warning("PlaceholderAPI is enabled, but it rejected the 'azzamcore' expansion; cash/bank placeholders will remain unresolved.");
+                }
+            } else {
+                getLogger().info("PlaceholderAPI is not installed; AzzamCore cash/bank placeholders are inactive.");
             }
             vouchers = new VoucherService(this, economy, points, rankUpgradeService,
                     new AtomicYamlStore(getDataFolder().toPath().resolve("vouchers.yml")));
@@ -286,8 +303,8 @@ public final class AzzamCorePlugin extends JavaPlugin implements Listener {
         register("passive", "Toggle temporary PvP protection.", "azzamcore.passive");
         register("spawn", "Teleport to the configured server spawn.", null);
         register("rtp", "Teleport to a random safe location inside the world border.", null);
-        // Changed: VIP+ and higher can toggle flight only inside the configured spawn area.
-        register("fly", "Toggle flight inside the premium spawn flight area.", "azzamcore.fly");
+        // Changed: register the custom /fly command for VIP+ spawn flight and MOD+ unrestricted flight/speed controls.
+        register("fly", "Toggle rank-based flight or set MOD+ flight speed.", "azzamcore.fly");
         // Changed: premium members receive private playtime and last-seen utilities backed by Bukkit player data.
         // Changed: /playtime is a public utility available to every player, not a premium permission.
         register("playtime", "View your accumulated survival playtime.", null);
@@ -822,8 +839,20 @@ public final class AzzamCorePlugin extends JavaPlugin implements Listener {
 
     private void handleFly(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) { sendDomain(sender, "info", "Flight is available in-game only."); return; }
-        if (args.length != 0) { sendDomain(sender, "info", "Usage: /fly"); return; }
-        sendDomain(sender, "info", travel.toggleFly(player));
+        // Changed: keep the existing no-argument toggle while exposing a MOD+-only speed subcommand without colliding with EssentialsX.
+        if (args.length == 0) {
+            sendDomain(sender, "info", travel.toggleFly(player));
+            return;
+        }
+        if (args[0].equalsIgnoreCase("speed") && args.length == 1) {
+            sendDomain(sender, "info", travel.currentFlySpeed(player));
+            return;
+        }
+        if (args[0].equalsIgnoreCase("speed") && args.length == 2) {
+            sendDomain(sender, "info", travel.setFlySpeed(player, args[1]));
+            return;
+        }
+        sendDomain(sender, "info", "Usage: /fly [speed <1-10|reset>]");
     }
 
     private void handlePlaytime(CommandSender sender, String[] args) {
@@ -1299,7 +1328,7 @@ public final class AzzamCorePlugin extends JavaPlugin implements Listener {
         sendCore(sender, "Usage: /azzamcore npc spawn banker [display name] | /azzamcore npc spawn town-steward|prospector|guard | /azzamcore npc remove <banker|town-steward|prospector|guard|all>.");
     }
 
-    // Changed: configure/start/stop the square Danger Zone; coordinates remain hidden from public messages and bossbars.
+    // Changed: keep the existing Danger Zone controls and add a private coordinate preview with a clickable center-teleport action.
     private void handleDangerZoneAdmin(CommandSender sender, String[] args) {
         if (!hasAccess(sender, "azzamcore.dangerzone.manage")) { sendCore(sender, "You do not have permission to manage Danger Zones."); return; }
         if (combat == null) { sendCore(sender, "Combat service is unavailable."); return; }
@@ -1308,7 +1337,35 @@ public final class AzzamCorePlugin extends JavaPlugin implements Listener {
             sendCore(sender, combat.startDangerZone(true) ? "Danger Zone started." : "No valid Danger Zone location could be selected."); return;
         }
         if (args.length == 1 && args[0].equalsIgnoreCase("stop")) { combat.stopDangerZone(true); sendCore(sender, "Danger Zone stopped."); return; }
-        sendCore(sender, "Usage: /azzamcore dangerzone <status|start|stop>. Schedule/size/world values are configurable in config.yml.");
+        if (args.length == 1 && args[0].equalsIgnoreCase("teleport")) {
+            CombatService.DangerZoneBounds bounds = combat.dangerZoneBounds();
+            if (bounds == null) { sendCore(sender, "There is no active Danger Zone available to inspect or teleport to."); return; }
+            sendCore(sender, "Active Danger Zone in world: " + bounds.worldName() + " (horizontal X/Z bounds; all Y levels).");
+            sendCore(sender, "Corner 1: X=" + String.format(Locale.ROOT, "%.1f", bounds.minX())
+                    + ", Z=" + String.format(Locale.ROOT, "%.1f", bounds.minZ()) + ".");
+            sendCore(sender, "Corner 2: X=" + String.format(Locale.ROOT, "%.1f", bounds.maxX())
+                    + ", Z=" + String.format(Locale.ROOT, "%.1f", bounds.maxZ()) + ".");
+            if (sender instanceof Player) {
+                // Changed: use a real run-command click event so the player can confirm the teleport without typing another command.
+                String prefix = getConfig().getString("messages.core-prefix", "&f[&fAzzamCore&f] &r");
+                Component button = Component.text("[ TELEPORT TO CENTER ]", NamedTextColor.GREEN, TextDecoration.BOLD)
+                        .clickEvent(ClickEvent.runCommand("/azzamcore dangerzone teleport confirm"))
+                        .hoverEvent(HoverEvent.showText(Component.text("Click to teleport to the center of this active Danger Zone.", NamedTextColor.YELLOW)));
+                sender.sendMessage(parseConfiguredMessage(prefix).append(button));
+            } else sendCore(sender, "Run this subcommand in-game to receive the clickable teleport button.");
+            return;
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("teleport") && args[1].equalsIgnoreCase("confirm")) {
+            if (!(sender instanceof Player player)) { sendCore(sender, "Only an in-game player can use the Danger Zone teleport button."); return; }
+            // Changed: resolve the active center again at click time, so a stale chat button cannot teleport into a stopped/replaced zone.
+            if (!combat.teleportToDangerZoneCenter(player)) {
+                sendCore(sender, "Teleport failed or was cancelled. Check that the Danger Zone is still active and no other server rule blocked the move.");
+                return;
+            }
+            sendCore(sender, "Teleported to the center of the active Danger Zone.");
+            return;
+        }
+        sendCore(sender, "Usage: /azzamcore dangerzone <status|start|stop|teleport>. Schedule/size/world values are configurable in config.yml.");
     }
 
     // Changed: reload AzzamCore's latest settings without discarding balances, cooldowns, combat notes, quest progress, or vouchers.
@@ -1318,6 +1375,11 @@ public final class AzzamCorePlugin extends JavaPlugin implements Listener {
         sendCore(sender, "AzzamCore configuration reloaded. Persistent player data was preserved.");
         if (combat != null) combat.reloadSettings();
         if (shopBuyPriceFiles != null && shopBuyRates != null) Bukkit.getScheduler().runTask(this, this::applyCurrentShopBuyRate);
+        // Changed: a previously unavailable optional EconomyShopGUI integration can be registered on the next config reload.
+        if (shopPurchaseTax == null) shopPurchaseTax = new ShopPurchaseTaxListener(this);
+        if (getConfig().getBoolean("taxes.shop-purchases.enabled", true) && !shopPurchaseTax.register()) {
+            sendCore(sender, "PPN is enabled, but EconomyShopGUI's purchase hook is still unavailable. Check that EconomyShopGUI is installed and enabled.");
+        }
     }
 
     private void handleRate(CommandSender sender, String[] args) {
@@ -1537,7 +1599,11 @@ public final class AzzamCorePlugin extends JavaPlugin implements Listener {
             addHelpLine(sender, "/azzamcore npc remove all", "Remove AzzamCore NPCs and clear saved placements", true);
         }
         if (hasAccess(sender, "azzamcore.quest.manage")) addHelpLine(sender, "/azzamcore quest npc set town-steward", "Set a quest NPC location", true);
-        if (hasAccess(sender, "azzamcore.dangerzone.manage")) addHelpLine(sender, "/azzamcore dangerzone status", "Inspect the active Danger Zone event", true);
+        if (hasAccess(sender, "azzamcore.dangerzone.manage")) {
+            addHelpLine(sender, "/azzamcore dangerzone status", "Inspect the active Danger Zone event", true);
+            // Changed: make the coordinate preview and clickable staff teleport discoverable in the admin help panel.
+            addHelpLine(sender, "/azzamcore dangerzone teleport", "Show both zone corners and a clickable teleport to its center", true);
+        }
         if (hasAccess(sender, "azzamcore.debug")) addHelpLine(sender, "/azzamcore debug status", "Inspect diagnostic logging", true);
         if (hasAccess(sender, "azzamcore.rank.audit")) addHelpLine(sender, "/azzamcore rank audit", "Run the read-only rank and plugin permission audit", true);
         if (hasAccess(sender, "azzamcore.admin")) addHelpLine(sender, "/azzamcore reload", "Reload supported AzzamCore settings", true);

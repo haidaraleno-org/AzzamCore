@@ -19,6 +19,14 @@ public final class CommandCompletionSelfTest {
     public static void main(String[] args) throws Exception {
         Path source = args.length == 0 ? Path.of("src/main/java/id/azzam/server/core/AzzamCorePlugin.java") : Path.of(args[0]);
         String pluginSource = Files.readString(source);
+        // Changed: verify the Danger Zone coordinate preview, clickable confirmation, and tightly scoped combat bypass remain wired together.
+        String combatServiceSource = Files.readString(Path.of("src/main/java/id/azzam/server/core/combat/CombatService.java"));
+        if (!pluginSource.contains("ClickEvent.runCommand(\"/azzamcore dangerzone teleport confirm\")")
+                || !pluginSource.contains("combat.teleportToDangerZoneCenter(player)")
+                || !combatServiceSource.contains("public synchronized boolean teleportToDangerZoneCenter(Player player)")
+                || !combatServiceSource.contains("dangerZoneAdminTeleport.get()")) {
+            throw new IllegalStateException("Danger Zone staff teleport must expose a clickable confirmation and bypass only its own combat-tag lock.");
+        }
         Matcher matcher = REGISTERED.matcher(pluginSource);
         List<String> registered = new ArrayList<>();
         while (matcher.find()) registered.add(matcher.group(1));
@@ -39,6 +47,8 @@ public final class CommandCompletionSelfTest {
         TestContext console = new TestContext(true, true);
         TestContext player = new TestContext(false, true);
         TestContext noPermissions = new TestContext(false, false);
+        // Changed: model VIP+ accurately: they may use the spawn-only /fly toggle but not its MOD+-only speed controls.
+        TestContext vipOnly = new TestContext(false, false, Set.of("azzamcore.fly"));
         List<Scenario> scenarios = List.of(
                 // Changed: every public command is exercised at every implemented argument-depth branch, not just its first argument.
                 s("gems", new String[]{"b"}, "balance"), s("gems", new String[]{"e"}, "exchange"), s("gems", new String[]{"r"}, "ranks", "rankshop"), s("gems", new String[]{"s"}, "shop"),
@@ -59,6 +69,9 @@ public final class CommandCompletionSelfTest {
                 s("dropcash", new String[]{"1"}, "100", "1000", "10000"),
                 s("paycash", new String[]{"A"}, "Alice"), s("paycash", new String[]{"Alice", "1"}, "1000"),
                 s("quests", new String[]{}), s("achievements", new String[]{}), s("spawn", new String[]{}), s("rtp", new String[]{}), s("fly", new String[]{}),
+                // Changed: MOD+ receive the custom fly-speed branch and its supported values; ordinary ranks do not.
+                s("fly", new String[]{"s"}, "speed"), s("fly", new String[]{"speed", "1"}, "1", "10"),
+                s("fly", new String[]{"speed", "5"}, "5"), s("fly", new String[]{"speed", "r"}, "reset"),
                 s("seen", new String[]{"A"}, "Alice"),
                 s("warn", new String[]{"A"}, "Alice"), s("warn", new String[]{"Alice", "S"}, "Spam"),
                 s("warnings", new String[]{"A"}, "Alice"), s("clearwarnings", new String[]{"A"}, "Alice"),
@@ -95,6 +108,9 @@ public final class CommandCompletionSelfTest {
                 // Changed: verify the new Banker public reference is suggested for the NPC spawn command.
                 s("azzamcore", new String[]{"npc", "remove", "b"}, "banker"),
                 s("azzamcore", new String[]{"dangerzone", "s"}, "status", "start", "stop"),
+                // Changed: verify both the new coordinate-preview action and its click-confirm argument are suggested.
+                s("azzamcore", new String[]{"dangerzone", "t"}, "teleport"),
+                s("azzamcore", new String[]{"dangerzone", "teleport", "c"}, "confirm"),
                 s("azzamcore", new String[]{"rate", "s"}, "show", "set"),
                 s("azzamcore", new String[]{"rate", "r"}, "reset"),
                 s("azzamcore", new String[]{"rate", "set", "5"}, "500000"),
@@ -157,9 +173,22 @@ public final class CommandCompletionSelfTest {
         if (CommandCompletionEngine.complete("passive", new String[]{}, noPermissions).size() != 0) {
             throw new IllegalStateException("The public /passive toggle must not suggest unsupported arguments.");
         }
+        // Changed: lower-ranked players cannot discover the MOD+-only flight-speed command or its numeric settings.
+        if (!CommandCompletionEngine.complete("fly", new String[]{"s"}, player).contains("speed")
+                || !CommandCompletionEngine.complete("fly", new String[]{"speed", "1"}, player).contains("10")
+                || !CommandCompletionEngine.complete("fly", new String[]{"speed", "r"}, player).contains("reset")
+                || !CommandCompletionEngine.complete("fly", new String[]{"s"}, vipOnly).isEmpty()
+                || !CommandCompletionEngine.complete("fly", new String[]{"s"}, noPermissions).isEmpty()) {
+            throw new IllegalStateException("Only MOD+ should receive /fly speed completion; VIP+ must retain only the spawn-flight toggle.");
+        }
         if (!CommandCompletionEngine.complete("azzamcore", new String[]{"npc", "r"}, noPermissions).isEmpty()
-                || !CommandCompletionEngine.complete("azzamcore", new String[]{"dangerzone", "s"}, noPermissions).isEmpty()) {
+                || !CommandCompletionEngine.complete("azzamcore", new String[]{"dangerzone", "s"}, noPermissions).isEmpty()
+                || !CommandCompletionEngine.complete("azzamcore", new String[]{"dangerzone", "t"}, noPermissions).isEmpty()
+                || !CommandCompletionEngine.complete("azzamcore", new String[]{"dangerzone", "teleport", "c"}, noPermissions).isEmpty()) {
             throw new IllegalStateException("NPC and Danger Zone management suggestions must remain staff-only.");
+        }
+        if (!CommandCompletionEngine.complete("azzamcore", new String[]{"dangerzone", "teleport", "c"}, player).contains("confirm")) {
+            throw new IllegalStateException("The Danger Zone confirmation suggestion must remain available to authorized in-game staff.");
         }
         if (!CommandCompletionEngine.complete("azzamcore", new String[]{"bank", "s"}, noPermissions).isEmpty()) {
             throw new IllegalStateException("Bank administration completion must not leak without azzamcore.bank.manage.");
@@ -214,9 +243,16 @@ public final class CommandCompletionSelfTest {
     private static final class TestContext implements CommandCompletionEngine.Context {
         private final boolean console;
         private final boolean permissions;
-        private TestContext(boolean console, boolean permissions) { this.console = console; this.permissions = permissions; }
+        private final Set<String> grantedPermissions;
+        private TestContext(boolean console, boolean permissions) { this(console, permissions, Set.of()); }
+        // Changed: allow a VIP+-only permission fixture without granting MOD-only permissions implicitly.
+        private TestContext(boolean console, boolean permissions, Set<String> grantedPermissions) {
+            this.console = console;
+            this.permissions = permissions;
+            this.grantedPermissions = Set.copyOf(grantedPermissions);
+        }
         @Override public boolean console() { return console; }
-        @Override public boolean has(String permission) { return permissions; }
+        @Override public boolean has(String permission) { return permissions || grantedPermissions.contains(permission); }
         @Override public List<String> players() { return List.of("Alice", "Bob"); }
         // Changed: fixture distinguishes all online payment recipients from the narrower staff-moderatable list.
         @Override public List<String> allOnlinePlayers() { return List.of("Alice", "Bob"); }

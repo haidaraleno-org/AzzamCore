@@ -21,6 +21,11 @@ public final class PlayerPointsBridge {
         if (plugin == null || !plugin.isEnabled()) {
             throw new IllegalStateException("PlayerPoints is not enabled.");
         }
+        // Changed: require the exact PlayerPoints version documented for this release rather than silently accepting an untested API revision.
+        String installedVersion = plugin.getDescription().getVersion();
+        if (!"3.3.5".equals(installedVersion)) {
+            throw new IllegalStateException("AzzamCore requires PlayerPoints 3.3.5 (Modrinth version Jgohk2ua); found " + installedVersion + ".");
+        }
         // Changed: use the installed plugin's API rather than executing the /points command as console.
         Object api = plugin.getClass().getMethod("getAPI").invoke(plugin);
         if (api == null) {

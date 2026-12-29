@@ -37,14 +37,14 @@ public final class FawePolicySelfTest {
             }
         }
 
-        String fragment = Files.readString(Path.of("../manual-merge/FastAsyncWorldEdit/config.yml.fragment"));
+        String fragment = readFixture("/fixtures/build-audit/manual-merge/FastAsyncWorldEdit/config.yml.fragment");
         if (!fragment.contains("region-restrictions: true")
                 || !fragment.contains("allow-blacklists: true")
                 || !fragment.contains("worldguard-region-blacklist: true")) {
             throw new IllegalStateException("FAWE must retain region restrictions and use the WorldGuard blacklist mode for unclaimed wilderness.");
         }
 
-        String guide = Files.readString(Path.of("../docs/FAWE-REPLACENEAR.md"));
+        String guide = readFixture("/fixtures/build-audit/docs/FAWE-REPLACENEAR.md");
         if (!guide.contains("minecraft:grass_block") || !guide.contains("placement position")
                 || !guide.contains("0 blocks replaced") || !guide.contains("//gsmask")
                 || !guide.contains("blacklist regions take precedence")
@@ -53,4 +53,12 @@ public final class FawePolicySelfTest {
         }
         System.out.println("AzzamCore Build 12 FAWE policy self-test passed (ADMIN-only command, WorldGuard blacklist wilderness, no global bypass).");
     }
+    private static String readFixture(String resource) throws Exception {
+        // Changed: source tests stay runnable from a clean checkout without sibling deployment folders.
+        try (var input = FawePolicySelfTest.class.getResourceAsStream(resource)) {
+            if (input == null) throw new IllegalStateException("Missing embedded FAWE audit fixture: " + resource);
+            return new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
 }

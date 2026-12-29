@@ -359,8 +359,13 @@ ranks:
     - essentials.feed.cooldown.bypass
     - essentials.heal.cooldown.bypass
     - azzamcore.passive.permanent
+    # Changed: MOD and all inherited staff ranks receive unrestricted flight plus the separate speed-control permission.
+    - azzamcore.fly
+    - azzamcore.fly.unrestricted
+    - azzamcore.fly.speed
     benefits:
     - Unlimited homes; all Helper moderation capabilities plus existing Moderator permissions
+    - Unrestricted /fly in every world and custom /fly speed controls (1-10)
     - CoreProtect inspection and lookup for staff investigations
     temporary: false
     purchase-enabled: false

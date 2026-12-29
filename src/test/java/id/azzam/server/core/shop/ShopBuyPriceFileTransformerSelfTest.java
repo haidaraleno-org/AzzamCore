@@ -32,8 +32,15 @@ public final class ShopBuyPriceFileTransformerSelfTest {
         try { ShopBuyPriceFileTransformer.apply("resources.yml", source, new BigDecimal("1e309"), Map.of()); }
         catch (IllegalArgumentException expected) { overflowRejected = true; }
         require(overflowRejected, "a console rate that overflows EconomyShopGUI's numeric price range must be rejected before writing");
-        if (args.length > 0) verifyAllShopFiles(java.nio.file.Path.of(args[0]));
-        System.out.println("AzzamCore live shop buy/sell transformer self-test passed (independent daily sell variation, effective buy multiplier, repeat rates, non-compounding ledger, manual base edits, disabled sentinels, 0%, overflow guard, and full 22-file overlay).");
+        if (args.length > 0) {
+            // Changed: only claim full deployment coverage when the caller supplied the actual 22-file shop overlay.
+            verifyAllShopFiles(java.nio.file.Path.of(args[0]));
+            System.out.println("AzzamCore shop buy/sell transformer self-test passed (math and full 22-file overlay coverage).");
+        }
+        else {
+            // Changed: the portable source build still exercises transformer behavior without claiming to inspect deployment YAML.
+            System.out.println("AzzamCore shop buy/sell transformer math self-test passed (independent rates, non-compounding ledger, manual edits, sentinels, zero rate, overflow guard; no external overlay required).");
+        }
     }
     private static void verifyAllShopFiles(java.nio.file.Path directory) throws Exception {
         java.util.List<java.nio.file.Path> files;
