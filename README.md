@@ -62,25 +62,23 @@ These plugins are declared under `depend` in `plugin.yml`:
 
 You must also install an **Economy provider** that works with VaultUnlocked. The bridge connects plugins to an economy; it does not create player balances itself. EssentialsX Economy is one option. When using EssentialsX with VaultUnlocked, install [EssentialsUnlocked](https://modrinth.com/project/essentialsunlocked) as the compatibility adapter.
 
-> **PlayerPoints compatibility note:** Modrinth currently lists PlayerPoints 3.3.5 for Minecraft 26.2 and earlier versions, not 26.3. This project intentionally pins 3.3.5 as requested, but that combination still requires a Paper 26.3 staging test before production use.
-
 ### Optional integrations
 
 These are declared as soft dependencies or optional integrations. Install only the ones used by your server:
 
 | Plugin | Used for |
 |---|---|
-| **[LuckPerms](https://luckperms.net/download)** | Rank audit, rank purchases/upgrades, temporary rank/mute management, and permission-based staff hierarchy. |
-| **[EssentialsX](https://hangar.papermc.io/EssentialsX/Essentials)** (`Essentials`) / [EssentialsUnlocked](https://modrinth.com/project/essentialsunlocked) | Existing Essentials commands, kits, and a possible Vault economy provider. |
-| **[LPC](https://modrinth.com/mod/lpc-free)** | Chat-side mute enforcement using the `lpc.muted` permission. |
-| **[TAB](https://www.spigotmc.org/resources/tab.57806/)** + **[PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/)** | Custom cash/bank placeholders in TAB. PlaceholderAPI is optional; the custom expansion is registered only when it is enabled. |
+| **[LuckPerms](https://modrinth.com/plugin/luckperms)** | Rank audit, rank purchases/upgrades, temporary rank/mute management, and permission-based staff hierarchy. |
+| **[EssentialsX](https://modrinth.com/plugin/essentialsx)** (`Essentials`) / [EssentialsUnlocked](https://modrinth.com/project/essentialsunlocked) | Existing Essentials commands, kits, and a possible Vault economy provider. |
+| **[LPC Minimessage](https://modrinth.com/mod/lpc-chat)** | Chat-side mute enforcement using the `lpc.muted` permission. |
+| **[TAB](https://modrinth.com/plugin/tab-was-taken)** + **[PlaceholderAPI](https://modrinth.com/plugin/placeholderapi)** | Custom cash/bank placeholders in TAB. PlaceholderAPI is optional; the custom expansion is registered only when it is enabled. |
 | **[ProtocolLib](https://github.com/dmulloy2/ProtocolLib/releases)** | Optional per-viewer NPC head/look presentation. NPC dialogue uses ordinary inventory GUIs and does not require ProtocolLib. |
-| **[CoreProtect](https://coreprotect.net/)** | Optional server integration/load-order compatibility. |
+| **[CoreProtect](https://modrinth.com/plugin/coreprotect?g=26.3&l=bukkit&l=paper)** | Optional server integration/load-order compatibility. |
 | **[Jobs Reborn](https://www.spigotmc.org/resources/jobs-reborn.4216/)** (`Jobs`) | Optional level-up utility perk integration. Jobs remains the profession/XP system. |
-| **[EconomyShopGUI](https://www.spigotmc.org/resources/economyshopgui.69927/)** / [EconomyShopGUI-Premium](https://www.spigotmc.org/resources/economyshopgui-premium.104414/) | Dynamic shop price updates and the existing shop configuration integration. |
-| **[AuctionHouse (choose your installed edition)](https://www.spigotmc.org/search/?query=AuctionHouse)** | Rank-based listing entitlements when used by the server. |
+| **[EconomyShopGUI](https://modrinth.com/plugin/economyshopgui)** / [EconomyShopGUI-Premium](https://gpplugins.com/plugin/economyshopgui-premium) | Dynamic shop price updates and the existing shop configuration integration. |
+| **[AuctionHouse](https://modrinth.com/plugin/auction-house-plugin?loader=bukkit&version=26.3)** | Rank-based listing entitlements when used by the server. |
 | **[QuickShop-Hikari](https://modrinth.com/plugin/quickshop-hikari)** | Rank-based shop limits when used by the server. |
-| **[CrazyCrates](https://hangar.papermc.io/CrazyCrew/CrazyCrates)** | Required only for crate-key purchases and Crate Key Voucher redemption. Crate IDs must match the allowlist in `config.yml`. |
+| **[CrazyCrates](https://modrinth.com/plugin/crazycrates)** | Required only for crate-key purchases and Crate Key Voucher redemption. Crate IDs must match the allowlist in `config.yml`. |
 
 
 ### PlaceholderAPI values
@@ -109,20 +107,18 @@ Before installing the plugin, make sure the server is running **Paper 26.3** wit
 
 1. Install **[VaultUnlocked 2.21.1](https://modrinth.com/plugin/vaultunlocked/version/2.21.1)**. This provides the Vault bridge AzzamCore needs. Do not install the original Vault plugin beside it.
 2. Install **[PlayerPoints 3.3.5](https://modrinth.com/plugin/playerpoints/version/Jgohk2ua)** for Gems balances.
-3. Install a VaultUnlocked-compatible Economy provider. For an EssentialsX-based economy, install [EssentialsX](https://hangar.papermc.io/EssentialsX/Essentials) and [EssentialsUnlocked](https://modrinth.com/project/essentialsunlocked).
-4. Install only the optional integrations your server uses, such as [LuckPerms](https://luckperms.net/download), [EconomyShopGUI](https://www.spigotmc.org/resources/economyshopgui.69927/), [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/), [TAB](https://www.spigotmc.org/resources/tab.57806/), [Jobs Reborn](https://www.spigotmc.org/resources/jobs-reborn.4216/), [CrazyCrates](https://hangar.papermc.io/CrazyCrew/CrazyCrates), [ProtocolLib](https://github.com/dmulloy2/ProtocolLib/releases), and [LPC](https://modrinth.com/mod/lpc-free).
+3. Install a VaultUnlocked-compatible Economy provider. For an EssentialsX-based economy, install [EssentialsX](https://modrinth.com/plugin/essentialsx) and [EssentialsUnlocked](https://modrinth.com/project/essentialsunlocked).
+4. Install only the optional integrations your server uses, such as [LuckPerms](https://modrinth.com/plugin/luckperms), [EconomyShopGUI](https://modrinth.com/plugin/economyshopgui), [PlaceholderAPI](https://modrinth.com/plugin/placeholderapi), [TAB](https://modrinth.com/plugin/tab-was-taken), [Jobs Reborn](https://www.spigotmc.org/resources/jobs-reborn.4216/), [CrazyCrates](https://modrinth.com/plugin/crazycrates), [ProtocolLib](https://github.com/dmulloy2/ProtocolLib/releases), and [LPC Minimessage](https://modrinth.com/plugin/lpc-chat).
 
 > **Important:** PlayerPoints 3.3.5 is the requested pinned release, but its Modrinth listing does not advertise Paper 26.3 compatibility. Test it on a staging server before putting the economy into production.
 
 ### Install AzzamCore
 
 1. Stop the Paper server before adding or replacing plugin JARs.
-2. Place `AzzamCore-0.1.0-alpha.1.jar` directly in the server's `plugins/` directory. Do not put it inside `plugins/AzzamCore/`; that directory is generated by the plugin for its data files.
+2. Place `AzzamCore-0.1.0-alpha.1.jar` directly in the server's `plugins/` directory.
 3. Start Paper and watch the console. AzzamCore must report that it enabled successfully. If it disables itself, check that the Vault plugin (provided by VaultUnlocked) and PlayerPoints are loaded and that a Vault Economy provider is registered.
 4. After the first successful start, stop the server and review `plugins/AzzamCore/config.yml`, `rank-definitions.yml`, and `gems-shop.yml`. Merge your server's intended values before opening the relevant features to players.
 5. Start the server again and test the core integrations with a staff account: Gems balance/exchange, cash and bank, rank catalogue, shop purchases, and any enabled optional integrations.
-
-AzzamCore creates defaults for files that do not exist, but it **does not overwrite an existing `config.yml`**. When upgrading, merge newly introduced settings (for example `taxes.*`) into your existing file. Preserve the persistent ledgers listed below; they are live player/server data, not disposable defaults. Use a full server restart after replacing the JAR or changing plugin dependencies. Do not use `/reload` as a substitute for a restart.
 
 ## Configuration
 
@@ -225,27 +221,6 @@ The shop receipt displays the **base price first**, then the PPN amount and the 
 
 **Why 11% and 5%?** For ordinary non-luxury Indonesian taxable goods/services, the statutory 12% PPN rate is applied to an 11/12 tax base, producing an effective 11% amount. The first individual PPh 21 bracket is 5% on taxable income up to Rp60 million per year. Actual PPh 21 is progressive and depends on taxable income, allowances, and calculation periods; AzzamCore uses a fixed configurable game-economy percentage, not a legal tax calculator. See the Directorate General of Taxes' [PPN explanation](https://stats.pajak.go.id/id/siaran-pers/ppn-2025-kebijakan-baru-beban-pajak-tetap-ringan-untuk-masyarakat) and its [2026 PPh individual-rate guidance](https://www.pajak.go.id/gambar/publikasi/RvF19KarrOVldHC0SwCDa8gij3ONAeXn4z73uTQvKBYk6jgleDveAf1oCvmU0EKsfJzirUGyHdJvyIdmUXr8S4qXsYyxBeKfH5qRR34_LAiL?n=FAQ+SPT+Tahunan+Dokter+20261203.pdf).
 
-> **Existing server config:** AzzamCore does not overwrite an existing `plugins/AzzamCore/config.yml`. When upgrading, manually merge the new `taxes.shop-purchases` and `taxes.vault-income` sections into your current file, or the code will use the documented fallback values.
-
-### Important default values
-
-The shipped `config.yml` includes these starting values. Your existing live config may contain different owner-approved values:
-
-| Setting | Shipped default |
-|---|---:|
-| Exchange range | Rp 640,000–Rp 1,920,000 per Gem |
-| Maximum Gems per exchange | 1,000,000 |
-| Cash cap | Rp 1,000,000 |
-| Server-generated Vault income multiplier | 0.85 (85%) |
-| Shop purchase PPN | 11% of the displayed base price |
-| Vault income withholding | 5% after the existing income multiplier |
-| Bank opening fee | Rp 2,000 |
-| Quests required to open a bank account | 2 completed quests |
-| UTC daily shop buy rate | 93–95% of base buy prices |
-| Jobs perk milestones | Levels 10, 25, 50, and 100 |
-
-Treat these as the defaults in the repository, not a statement about values already configured on a live server.
-
 ## Commands
 
 AzzamCore registers its player/staff commands through Paper's command API. The main player-facing commands are:
@@ -291,9 +266,18 @@ Danger Zone administration is restricted by `azzamcore.dangerzone.manage`:
 
 ### Requirements
 
+- Git
 - JDK 25 or newer
 - Apache Maven 3.9 or newer
 - Internet access to resolve Paper, LuckPerms, PlaceholderAPI, and Maven build dependencies
+
+### Clone the repository
+
+```bash
+git clone https://github.com/haidaraleno-org/AzzamCore.git
+
+cd AzzamCore
+```
 
 ### Build
 
@@ -304,24 +288,13 @@ mvn --version
 mvn -U clean package
 ```
 
-The POM pins the Paper API to `26.3.build.277-stable` and compiles with Java release 25. The resulting plugin JAR is:
+The POM pins the Paper API to `26.3.build.277-stable` and compiles with Java release 25.
+
+The resulting plugin JAR is:
 
 ```text
 target/AzzamCore-0.1.0-alpha.1.jar
 ```
-
-
-### Prepare release assets
-
-The release preparation helper is distributed separately in the dedicated **AzzamCore Release Tools** folder, outside this source checkout. It reads the version from the POM, runs the normal build, and copies only the plugin JAR and its SHA-256 sidecar into its own `artifacts` directory. It does not create or push a Git tag, and it does not publish a GitHub release.
-
-Run it from the separate `release-tools` directory:
-
-```powershell
-.\release.ps1 -ProjectPath "C:\path\to\AzzamCore"
-```
-
-The current source version is `0.1.0-alpha.1`, so the suggested tag is `v0.1.0-alpha.1`. Create and push that tag manually, then draft the GitHub pre-release and upload the JAR plus checksum yourself.
 
 ## Troubleshooting
 
