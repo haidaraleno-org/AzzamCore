@@ -1,0 +1,7 @@
+# Build-audit fixture only; records the premium listing limits expected by AzzamCore.
+"auctionhouse.rank.vip": 6
+"auctionhouse.rank.vipplus": 9
+"auctionhouse.rank.mvp": 12
+"auctionhouse.rank.mvpplus": 16
+"auctionhouse.rank.elite": 22
+"auctionhouse.rank.mythic": 30

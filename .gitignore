@@ -1,2 +1,2 @@
-# Local build
+# Local Maven/compiler output, including the manually prepared release assets.
 target/

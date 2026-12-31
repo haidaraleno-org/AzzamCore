@@ -1,0 +1,3 @@
+# Build-audit fixture only; validates the one-key crate setting.
+Crate:
+  RequiredKeys: 1

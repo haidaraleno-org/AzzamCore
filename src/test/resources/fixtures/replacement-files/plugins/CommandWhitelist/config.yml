@@ -124,6 +124,8 @@ groups:
     - invsee
     - socialspy
     - fly
+    # Changed: MOD+ use the private root only for its permission-gated Mischief Protocol subcommand.
+    - azzamcore
     - vanish
     - v
     - sv
@@ -163,7 +165,6 @@ groups:
     - burn
     - ptime
     - pweather
-    - troll
     - rb
     - ragebaitinator
     - disguise

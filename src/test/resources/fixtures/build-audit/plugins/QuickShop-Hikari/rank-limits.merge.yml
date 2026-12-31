@@ -1,0 +1,8 @@
+# Build-audit fixture only; expected rank-limit merge values.
+rank-limits:
+  vip: 15
+  vipplus: 25
+  mvp: 40
+  mvpplus: 60
+  elite: 90
+  mythic: 150

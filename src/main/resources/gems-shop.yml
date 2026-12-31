@@ -1,12 +1,13 @@
 # Build 13 additive Gems Store catalogue. These are starting prices; adjust them to your final economy balance.
+# Item names and descriptions use MiniMessage visual formatting for consistent GUI rendering.
 categories:
   crate-keys:
-    name: "&6Crate Keys"
+    name: "<gold>Crate Keys"
     description: "Virtual keys for the three production Azzam crates."
     icon: TRIPWIRE_HOOK
     products:
       basic-key:
-        name: "&aBasic Key"
+        name: "<green>Basic Key"
         description: "One key for the Basic crate."
         icon: LIME_DYE
         type: crate-key
@@ -14,7 +15,7 @@ categories:
         amount: 1
         price-gems: 1
       royal-key:
-        name: "&bRoyal Key"
+        name: "<aqua>Royal Key"
         description: "One key for the Royal crate."
         icon: LIGHT_BLUE_DYE
         type: crate-key
@@ -22,7 +23,7 @@ categories:
         amount: 1
         price-gems: 3
       mythic-key:
-        name: "&dMythic Key"
+        name: "<light_purple>Mythic Key"
         description: "One key for the Mythic crate."
         icon: PURPLE_DYE
         type: crate-key
@@ -30,12 +31,12 @@ categories:
         amount: 1
         price-gems: 8
   cosmetics:
-    name: "&dCosmetics"
+    name: "<light_purple>Cosmetics"
     description: "Temporary cosmetic permissions."
     icon: FIREWORK_ROCKET
     products:
       chat-colors-7d:
-        name: "&dChat Colors · 7 Days"
+        name: "<light_purple>Chat Colors · 7 Days"
         description: "Temporarily unlock LPC chat color formatting."
         icon: CYAN_DYE
         type: permission
@@ -43,12 +44,12 @@ categories:
         duration-seconds: 604800
         price-gems: 8
   convenience:
-    name: "&eConvenience"
+    name: "<yellow>Convenience"
     description: "Time-limited utility perks."
     icon: CLOCK
     products:
       spawn-flight-30m:
-        name: "&eSpawn Flight · 30 Minutes"
+        name: "<yellow>Spawn Flight · 30 Minutes"
         description: "Temporary azzamcore.fly permission; it does not bypass flight-region checks."
         icon: FEATHER
         type: permission
@@ -56,47 +57,47 @@ categories:
         duration-seconds: 1800
         price-gems: 5
   special-items:
-    name: "&cSpecial Items"
+    name: "<red>Special Items"
     description: "Useful single-purchase items."
     icon: NETHER_STAR
     products:
       enchanted-apple:
-        name: "&6Enchanted Golden Apple"
+        name: "<gold>Enchanted Golden Apple"
         description: "One enchanted golden apple."
         icon: ENCHANTED_GOLDEN_APPLE
         type: item
         material: ENCHANTED_GOLDEN_APPLE
         amount: 1
-        display-name: "&6Azzam Enchanted Apple"
-        lore: ["&7Purchased from the Gems Store."]
+        display-name: "<gold>Azzam Enchanted Apple"
+        lore: ["<gray>Purchased from the Gems Store."]
         price-gems: 8
       name-tags:
-        name: "&eName Tags × 4"
+        name: "<yellow>Name Tags × 4"
         description: "Four name tags for your builds and pets."
         icon: NAME_TAG
         type: item
         material: NAME_TAG
         amount: 4
-        display-name: "&eAzzam Name Tags"
-        lore: ["&7Purchased from the Gems Store."]
+        display-name: "<yellow>Azzam Name Tags"
+        lore: ["<gray>Purchased from the Gems Store."]
         price-gems: 3
       elytra:
-        name: "&bElytra"
+        name: "<aqua>Elytra"
         description: "One standard elytra."
         icon: ELYTRA
         type: item
         material: ELYTRA
         amount: 1
-        display-name: "&bAzzam Elytra"
-        lore: ["&7Purchased from the Gems Store."]
+        display-name: "<aqua>Azzam Elytra"
+        lore: ["<gray>Purchased from the Gems Store."]
         price-gems: 25
   custom-vouchers:
-    name: "&aCustom Vouchers"
+    name: "<green>Custom Vouchers"
     description: "Physical one-use vouchers backed by the existing voucher ledger."
     icon: PAPER
     products:
       cash-50000:
-        name: "&6Rp 50.000 Cash Voucher"
+        name: "<gold>Rp 50.000 Cash Voucher"
         description: "Redeem for Rp 50.000 gross (Vault routing still applies)."
         icon: GOLD_INGOT
         type: voucher
@@ -104,7 +105,7 @@ categories:
         voucher-value: "50000"
         price-gems: 1
       gems-5:
-        name: "&b5 Gems Voucher"
+        name: "<aqua>5 Gems Voucher"
         description: "A physical voucher for five Gems."
         icon: EMERALD
         type: voucher
@@ -112,7 +113,7 @@ categories:
         voucher-value: "5"
         price-gems: 6
       basic-key-voucher:
-        name: "&aBasic Key Voucher"
+        name: "<green>Basic Key Voucher"
         description: "Redeem for one Basic crate virtual key."
         icon: LIME_DYE
         type: voucher
@@ -120,7 +121,7 @@ categories:
         voucher-value: "basic:1"
         price-gems: 2
       starter-reward-voucher:
-        name: "&aStarter Reward Voucher"
+        name: "<green>Starter Reward Voucher"
         description: "Redeem for the configured starter-supplies bundle."
         icon: CHEST
         type: voucher

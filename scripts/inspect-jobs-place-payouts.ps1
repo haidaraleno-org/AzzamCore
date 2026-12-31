@@ -1,4 +1,4 @@
-# Changed: scan live/generated Jobs job YAMLs for accidental placement charges without modifying any server configuration.
+# Scan live/generated Jobs job YAMLs for accidental placement charges without modifying any server configuration.
 $ErrorActionPreference = "Stop"
 $jobsDir = Join-Path (Split-Path -Parent $PSScriptRoot) "..\plugins\Jobs"
 if (-not (Test-Path -LiteralPath $jobsDir -PathType Container)) {

@@ -1,0 +1,3 @@
+# Build-audit fixture only; not a replacement LuckPerms deployment config.
+apply-wildcards: true
+apply-default-negated-permissions-before-wildcards: false
