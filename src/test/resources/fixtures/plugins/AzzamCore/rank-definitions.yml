@@ -1,5 +1,5 @@
 # AZZAM SERVER rank registry. Read by AzzamCore for display and read-only LuckPerms validation.
-# Changed: added reviewed benefits; rank-group configuration stays manual, with AzzamCore managing only explicit temporary MUTED overlays.
+# Added reviewed benefits; rank-group configuration stays manual, with AzzamCore managing only explicit temporary MUTED overlays.
 ranks:
   default:
     home-limit: 6
@@ -231,7 +231,7 @@ ranks:
     purchase-enabled: true
     price-gems: 525
   mythic:
-    # Changed: Mythic is the top premium rank and receives uncapped EssentialsX homes.
+    # Mythic is the top premium rank and receives uncapped EssentialsX homes.
     home-limit: -1
     display-name: MYTHIC
     kind: premium
@@ -328,7 +328,7 @@ ranks:
     weight: 10
     prefix-priority: 10
     parents: [vip, helper]
-    # Changed: make the MOD unlimited-home entitlement explicit for EssentialsX and the rank audit.
+    # Make the MOD unlimited-home entitlement explicit for EssentialsX and the rank audit.
     required-permissions:
     - commandwhitelist.group.mod
     - azzamcore.kick
@@ -347,19 +347,24 @@ ranks:
     - coreprotect.help
     - auctionhouse.moderator
     - essentials.sethome.multiple.unlimited
-    # Changed: MOD and every inherited staff rank can use Heal/Feed/Repair without Essentials command cooldowns.
+    # MOD+ is the only rank tier granted Essentials /tp, which also exempts that command from combat teleport blocking.
+    - essentials.tp
+    # MOD+ receives cosmetic-only prank commands; no prank grants permissions or changes player state.
+    # MOD+ receive the Mischief Protocol permission; AzzamCore still restricts every other root subcommand to DEV/OP/console.
+    - azzamcore.troll
+    # MOD and every inherited staff rank can use Heal/Feed/Repair without Essentials command cooldowns.
     - essentials.feed
     - essentials.heal
     - essentials.repair
-    # Changed: bypass only these three Essentials command cooldowns, not every server command cooldown.
+    # Bypass only these three Essentials command cooldowns, not every server command cooldown.
     - essentials.commandcooldowns.bypass.feed
     - essentials.commandcooldowns.bypass.heal
     - essentials.commandcooldowns.bypass.repair
-    # Changed: the legacy built-in heal/feed cooldowns need their own explicit EssentialsX bypass nodes.
+    # The legacy built-in heal/feed cooldowns need their own explicit EssentialsX bypass nodes.
     - essentials.feed.cooldown.bypass
     - essentials.heal.cooldown.bypass
     - azzamcore.passive.permanent
-    # Changed: MOD and all inherited staff ranks receive unrestricted flight plus the separate speed-control permission.
+    # MOD and all inherited staff ranks receive unrestricted flight plus the separate speed-control permission.
     - azzamcore.fly
     - azzamcore.fly.unrestricted
     - azzamcore.fly.speed
@@ -420,12 +425,12 @@ ranks:
     - coreprotect.consumer
     - coreprotect.networking
     - azzamcore.npc.manage
-    # Changed: DEV+ can administer the persistent bank ledger through /azzamcore bank.
+    # DEV+ can administer the persistent bank ledger through /azzamcore bank.
     - azzamcore.bank.manage
     - azzamcore.dangerzone.manage
     - azzamcore.quest.manage
     denied-permissions:
-      # Changed: DEV has broad development access but remains below ownership and can still be moderated.
+      # DEV has broad development access but remains below ownership and can still be moderated.
     - lpc.muted
     - azzamcore.moderation.bypass
     benefits:
@@ -444,7 +449,7 @@ ranks:
     prefix-priority: 13
     parents: [admin, dev]
     required-permissions:
-      # Changed: CommandWhitelist also needs the explicit group node; inheritance alone does not necessarily merge its allow-list.
+      # CommandWhitelist also needs the explicit group node; inheritance alone does not necessarily merge its allow-list.
     - commandwhitelist.group.co-owner
     - azzamcore.moderation.bypass
     denied-permissions:
@@ -462,7 +467,7 @@ ranks:
     prefix-priority: 14
     parents: [admin, co-owner]
     required-permissions:
-      # Changed: explicitly activate the OWNER CommandWhitelist group in addition to inherited DEV/ADMIN grants.
+      # Explicitly activate the OWNER CommandWhitelist group in addition to inherited DEV/ADMIN grants.
     - commandwhitelist.group.owner
     - azzamcore.moderation.bypass
     denied-permissions:

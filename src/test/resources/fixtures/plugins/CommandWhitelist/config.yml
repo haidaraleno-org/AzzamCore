@@ -190,6 +190,8 @@ groups:
     - freeze
     - unfreeze
     - clearchat
+    # Changed: MOD+ need the root label for the one explicitly permitted /azzamcore troll subcommand; AzzamCore gates all other areas.
+    - azzamcore
     # Changed: native AzzamCore moderation replaces EssentialsX handlers with rank checks and broadcasts.
     - mute
     - unmute
@@ -238,7 +240,6 @@ groups:
     - burn
     - ptime
     - pweather
-    - troll
     - disguise
     - d
     - undisguise
@@ -294,7 +295,6 @@ groups:
     - burn
     - ptime
     - pweather
-    - troll
     - rb
     - ragebaitinator
     - disguise
@@ -342,8 +342,6 @@ groups:
     - togglejail
     - worldguard
     - wg
-    - wildstacker
-    - ws
     - crates
     - cc
     - hologram
@@ -351,9 +349,6 @@ groups:
     - decentholograms
     - deluxemenus
     - dm
-    - script
-    - sk
-    - skript
     - lagfixer
     - ncore
     - nanti
@@ -362,7 +357,6 @@ groups:
     - viaversion
     # Changed: expose the remaining installed plugin management roots to DEV; PlayerPoints remains blocked by AzzamCore.
     - minimotd
-    - orebfuscator
     - rosegarden
     - viabackwards
     - voxy
@@ -438,7 +432,6 @@ groups:
     - burn
     - ptime
     - pweather
-    - troll
     - rb
     - ragebaitinator
     - disguise
@@ -486,8 +479,6 @@ groups:
     - togglejail
     - worldguard
     - wg
-    - wildstacker
-    - ws
     - crates
     - cc
     - hologram
@@ -495,9 +486,6 @@ groups:
     - decentholograms
     - deluxemenus
     - dm
-    - script
-    - sk
-    - skript
     - lagfixer
     - ncore
     - nanti
@@ -506,7 +494,6 @@ groups:
     - viaversion
     # Changed: expose the remaining installed plugin management roots to DEV; PlayerPoints remains blocked by AzzamCore.
     - minimotd
-    - orebfuscator
     - rosegarden
     - viabackwards
     - voxy
@@ -581,7 +568,6 @@ groups:
     - burn
     - ptime
     - pweather
-    - troll
     - rb
     - ragebaitinator
     - disguise
@@ -629,8 +615,6 @@ groups:
     - togglejail
     - worldguard
     - wg
-    - wildstacker
-    - ws
     - crates
     - cc
     - hologram
@@ -638,9 +622,6 @@ groups:
     - decentholograms
     - deluxemenus
     - dm
-    - script
-    - sk
-    - skript
     - lagfixer
     - ncore
     - nanti
@@ -649,7 +630,6 @@ groups:
     - viaversion
     # Changed: expose the remaining installed plugin management roots to DEV; PlayerPoints remains blocked by AzzamCore.
     - minimotd
-    - orebfuscator
     - rosegarden
     - viabackwards
     - voxy

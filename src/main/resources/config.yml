@@ -7,12 +7,12 @@ exchange:
   cooldown-threshold-gems: 1000
   cooldown-rupiah-per-second: 10000000000
 vouchers:
-  # Changed: retain the established flexible expiry syntax and default to a 30-day lifetime.
+  # Retain the established flexible expiry syntax and default to a 30-day lifetime.
   default-expiry: 30d
   code-groups: 4
   code-characters-per-group: 4
 
-  # Build 13: crate-key and item/reward vouchers resolve only through these server-owned allowlists.
+  # The crate-key and item/reward vouchers resolve only through these server-owned allowlists.
   crate-keys:
     basic:
       crate-id: AzzamBasic
@@ -24,71 +24,72 @@ vouchers:
     starter-supplies:
       material: COOKED_BEEF
       amount: 32
-      display-name: "&aStarter Supplies"
+      display-name: "<green>Starter Supplies"
       lore:
-        - "&7A server-defined food bundle."
+        - "<gray>A server-defined food bundle."
     builder-pack:
       material: OAK_LOG
       amount: 64
-      display-name: "&6Builder Pack"
+      display-name: "<gold>Builder Pack"
       lore:
-        - "&7A stack of building material."
+        - "<gray>A stack of building material."
 storage:
   flush-after-every-state-change: true
+# Default player-facing strings use MiniMessage visual tags; existing legacy color codes remain supported.
 messages:
-  # Changed: staff management keeps the AzzamCore identity; all public replies use action-specific domains.
-  core-prefix: "&f[&fAzzamCore&f] &r"
-  # Changed: domain aliases make public and server-wide actions immediately recognizable.
+  # Staff management keeps the AzzamCore identity; all public replies use action-specific domains.
+  core-prefix: "<white>[<white>AzzamCore<white>] <reset>"
+  # Domain aliases make public and server-wide actions immediately recognizable.
   action-prefixes:
-    security: "&f[&fAzzamSecurity&f] &r"
-    info: "&f[&fAzzamInfo&f] &r"
-    economy: "&f[&fAzzamEconomy&f] &r"
-    shop: "&f[&fAzzamShop&f] &r"
-    rewards: "&f[&fAzzamRewards&f] &r"
-    voucher: "&f[&fAzzamVoucher&f] &r"
-    ranks: "&f[&fAzzamRanks&f] &r"
-  # Changed: automatic UTC-day rate rolls and console overrides have distinct server-wide announcements.
-  rate-daily-broadcast: "&7Today's Gems exchange rate is now &e%rate% &7per Gem (&f%date% UTC&7)."
-  rate-manual-broadcast: "&eThe Gems exchange rate was manually changed to &6%rate% &7per Gem."
-  # Changed: console-only reset announces restoration of the originally generated UTC baseline.
-  rate-reset-broadcast: "&eThe Gems exchange rate was restored to today's automatic UTC value: &6%rate%&7."
-  # Changed: shop buy-price percentages distinguish the automatic UTC reset from a DEV manual override.
-  shop-rate-daily-broadcast: "&7Shop rates updated: buy &e%rate%% &7of base; sell adjustment &e%sell_adjustment%% &7of the
-    buy rate (&f%date% UTC&7)."
-  shop-rate-manual-broadcast: "&eShop rates manually updated: buy &6%rate%% &7of base; sell adjustment &6%sell_adjustment%%&7."
-  # Changed: console-only reset has a distinct message from both manual overrides and UTC rollovers.
-  shop-rate-reset-broadcast: "&eShop rates restored to today's automatic UTC values: buy &6%rate%%&7; sell adjustment &6%sell_adjustment%%&7."
+    security: "<white>[<white>AzzamSecurity<white>] <reset>"
+    info: "<white>[<white>AzzamInfo<white>] <reset>"
+    economy: "<white>[<white>AzzamEconomy<white>] <reset>"
+    shop: "<white>[<white>AzzamShop<white>] <reset>"
+    rewards: "<white>[<white>AzzamRewards<white>] <reset>"
+    voucher: "<white>[<white>AzzamVoucher<white>] <reset>"
+    ranks: "<white>[<white>AzzamRanks<white>] <reset>"
+  # Automatic UTC-day rate rolls and console overrides have distinct server-wide announcements.
+  rate-daily-broadcast: "<gray>Today's Gems exchange rate is now <yellow>%rate% <gray>per Gem (<white>%date% UTC<gray>)."
+  rate-manual-broadcast: "<yellow>The Gems exchange rate was manually changed to <gold>%rate% <gray>per Gem."
+  # Console-only reset announces restoration of the originally generated UTC baseline.
+  rate-reset-broadcast: "<yellow>The Gems exchange rate was restored to today's automatic UTC value: <gold>%rate%<gray>."
+  # Shop buy-price percentages distinguish the automatic UTC reset from a DEV manual override.
+  shop-rate-daily-broadcast: "<gray>Shop rates updated: buy <yellow>%rate%% <gray>of base; sell adjustment <yellow>%sell_adjustment%% <gray>of the
+    buy rate (<white>%date% UTC<gray>)."
+  shop-rate-manual-broadcast: "<yellow>Shop rates manually updated: buy <gold>%rate%% <gray>of base; sell adjustment <gold>%sell_adjustment%%<gray>."
+  # Console-only reset has a distinct message from both manual overrides and UTC rollovers.
+  shop-rate-reset-broadcast: "<yellow>Shop rates restored to today's automatic UTC values: buy <gold>%rate%%<gray>; sell adjustment <gold>%sell_adjustment%%<gray>."
 moderation:
-  # Changed: Helpers are deliberately limited to one-hour temporary mutes; Mod and higher use the staff cap.
+  # Helpers are deliberately limited to one-hour temporary mutes; Mod and higher use the staff cap.
   helper-max-mute-duration: 1h
   max-player-mute-duration: 7d
-  # Changed: use a clear two-line restriction notice with a live countdown when LPC blocks muted chat.
-  muted-chat-message: "&c&lMUTED &8» &fYou are currently muted.\n&7Time remaining: &f%time_remaining%"
-  # Changed: every successful manual moderation action uses the same server-wide broadcast format.
-  broadcast-message: "&c%moderator% &7has &e%action% &f%target%&7%duration%&7."
+  # Use a clear two-line restriction notice with a live countdown when LPC blocks muted chat.
+  muted-chat-message: "<red><bold>MUTED <dark_gray>» <white>You are currently muted.\n<gray>Time remaining: <white>%time_remaining%"
+  # Every successful manual moderation action uses the same server-wide broadcast format.
+  broadcast-message: "<red>%moderator% <gray>has <yellow>%action% <white>%target%<gray>%duration%<gray>."
 debug:
-  # Changed: diagnostics are opt-in and never log voucher bearer codes or raw IP arguments.
+  # Diagnostics are opt-in and never log voucher bearer codes or raw IP arguments.
   enabled: false
 
-# Changed: dynamic EconomyShopGUI buy quotes use the base YAML buy price multiplied by this UTC percentage.
+# Dynamic EconomyShopGUI buy quotes use the base YAML buy price multiplied by this UTC percentage.
 shop-buy-rate:
-  # Changed: shipped base buy values are down 2%, and the visible daily rate applies a further 93–95% of that base.
+  # Shipped base buy values are down 2%, and the visible daily rate applies a further 93–95% of that base.
   initial-percent: 93.0
   daily-min-percent: 93.0
   daily-max-percent: 95.0
-  # Changed: sell values receive a separate independent uplift; the 128-132% daily adjustment compensates only ordinary resale values, while common goods retain their low base ratios.
+  # Sell values receive a separate independent uplift; the 128-132% daily adjustment compensates only ordinary resale values, while common goods retain their low base ratios.
   initial-sell-adjustment-percent: 130.0
   daily-sell-min-adjustment-percent: 128.0
   daily-sell-max-adjustment-percent: 132.0
   manual-min-percent: 90.0
   manual-max-percent: 110.0
 
-# Changed: daily and ISO-weekly rewards are free to claim and persisted independently of exchange transactions.
+# Daily and ISO-weekly rewards are free to claim and persisted independently of exchange transactions.
 rewards:
-  # Changed: all recurring server cash faucets are reduced by about 20%; supplies remain a small progression bonus.
+  # All recurring server cash faucets are reduced by about 20%; supplies remain a small progression bonus.
   daily-money: 40
   weekly-money: 200
-  # Changed: each premium reward tier remains distinct but scales gently rather than multiplying cash generation.
+  # Each premium reward tier remains distinct but scales gently rather than multiplying cash generation.
   rank-bonuses:
     vip:
       daily-money: 45
@@ -112,33 +113,33 @@ audit:
   run-on-startup: true
   startup-delay-ticks: 60
 
-# Changed: independent fixed-percentage taxes for Rupiah shop purchases and Vault-backed income.
+# Independent fixed-percentage taxes for Rupiah shop purchases and Vault-backed income.
 # The defaults model broad Indonesian non-luxury PPN (effective 11%) and the first PPh 21 bracket (5%).
 # These are gameplay rules, not a legal tax calculator; server owners can configure each section separately.
 taxes:
   shop-purchases:
     enabled: true
-    # Changed: receipt shows the untaxed shop price before this tax is added at checkout.
+    # Receipt shows the untaxed shop price before this tax is added at checkout.
     rate-percent: 11.0
     notify-player: true
   vault-income:
     enabled: true
-    # Changed: withhold income tax after the existing server-income multiplier is applied.
+    # Withhold income tax after the existing server-income multiplier is applied.
     rate-percent: 5.0
     notify-player: true
 
-# Changed: Vault balance is spendable cash; server-generated overflow is redirected to bank.yml.
+# Vault balance is spendable cash; server-generated overflow is redirected to bank.yml.
 economy:
   cash-cap: 1000000
-  # Changed: every server-created Vault deposit is credited at 85%; existing transfers/refunds are exempt.
+  # Every server-created Vault deposit is credited at 85%; existing transfers/refunds are exempt.
   server-income-multiplier: 0.85
 bank:
-  # Changed: new accounts are unlocked only after two completed quests and a one-time Rp 2.000 cash opening fee.
+  # New accounts are unlocked only after two completed quests and a one-time Rp 2.000 cash opening fee.
   account-opening-fee: 2000
   account-required-quests: 2
-  # Changed: keep the Banker display name as the plain NPC role requested by the owner.
+  # Keep the Banker display name as the plain NPC role requested by the owner.
   npc-name: Banker
-  npc-display-format: "&6&l"
+  npc-display-format: "<gold><bold>"
   transfer-range-blocks: 8
   minimum-player-transfer: 100
   maximum-player-transfer: 25000
@@ -146,7 +147,7 @@ bank:
 travel:
   spawn-world: world
   spawn:
-    # Changed: /spawn uses the requested exact world coordinates.
+    # /spawn uses the requested exact world coordinates.
     x: 0.0
     y: 72.0
     z: 0.0
@@ -160,14 +161,14 @@ travel:
     min-z: -32
     max-z: 32
 
-# Changed: combat, passive protection, logout penalties and Danger Zones are centralized here for live /azzamcore reload.
+# Combat, passive protection, logout penalties and Danger Zones are centralized here for live /azzamcore reload.
 combat:
   enabled: true
-  # Changed: a fresh combat hit resets the tag to a fixed 45-second window.
+  # A fresh combat hit resets the tag to a fixed 45-second window.
   tag-seconds: 45
-  # Changed: false blocks commands, plugin teleports, and portal teleports while a player is tagged.
+  # False blocks commands, plugin teleports, and portal teleports while a player is tagged.
   allow-natural-portals-during-combat: false
-  # Changed: commands and plugin teleports are blocked during a tag.
+  # Commands and plugin teleports are blocked during a tag.
   blocked-teleport-commands:
     - tpa
     - tpaccept
@@ -191,7 +192,7 @@ combat:
     cooldown-seconds: 3600
     quit-cooldown-addition-seconds: 300
     death-protection-seconds: 300
-    # Changed: premium players receive longer protection windows and shorter re-use cooldowns.
+    # Premium players receive longer protection windows and shorter re-use cooldowns.
     durations:
       vip-seconds: 1200
       vipplus-seconds: 1500
@@ -200,14 +201,14 @@ combat:
       elite-seconds: 2400
       mythic-seconds: 2700
     cooldowns:
-      # Changed: each premium tier has a shorter passive re-use cooldown than MEMBER's 60-minute baseline.
+      # Each premium tier has a shorter passive re-use cooldown than MEMBER's 60-minute baseline.
       vip-seconds: 3300
       vipplus-seconds: 3000
       mvp-seconds: 2700
       mvpplus-seconds: 2400
       elite-seconds: 2100
       mythic-seconds: 1800
-  # Changed: recovery commands have explicit persistent cooldowns and are blocked while tagged or in danger.
+  # Recovery commands have explicit persistent cooldowns and are blocked while tagged or in danger.
   utility-cooldowns:
     feed-seconds: 300
     heal-seconds: 600
@@ -220,12 +221,15 @@ combat:
     spawn-exclusion-radius: 96
     announcement: "A Danger Zone has appeared somewhere in the world! PvP is forced inside it."
     bossbar-title: "DANGER ZONE — PvP forced"
+  # Small wallets retain a Rp 500 base ceiling; larger wallets scale at 10%, never exceeding Rp 5.000.
   death-cash-drop-maximum: 500
-  # Changed: above Rp 5.000, the death-voucher ceiling scales to 10% of current spendable cash.
-  death-cash-drop-scale-threshold: 5000
+  death-cash-drop-scale-threshold: 1000
   death-cash-drop-scale-percent: 10.0
+  death-cash-drop-hard-maximum: 5000
+  # Player-placed/interacted explosive blocks and entities retain attribution for redstone, ignition, or chain-triggered explosions.
+  explosive-attribution-block-seconds: 1200
 
-# Changed: premium kits use the AzzamCore routed Vault payout instead of EssentialsX /eco give, so all payout rules apply.
+# Premium kits use the AzzamCore routed Vault payout instead of EssentialsX /eco give, so all payout rules apply.
 premium-kits:
   cash-payouts:
     vip: 1200
@@ -235,15 +239,15 @@ premium-kits:
     elite: 2400
     mythic: 3000
 
-# Changed: public interactive tips rotate through player commands every five minutes by default.
+# Public interactive tips rotate through player commands every five minutes by default.
 tips:
   enabled: true
   interval-seconds: 300
 
-# Changed: Jobs Reborn remains the job/XP engine; this section controls only the small AzzamCore perk bridge.
+# Jobs Reborn remains the job/XP engine; this section controls only the small AzzamCore perk bridge.
 jobs-perks:
   enabled: true
-  # Changed: tier thresholds grant 1%, 2%, 3%, then 4% utility bonuses at the corresponding Jobs level.
+  # Tier thresholds grant 1%, 2%, 3%, then 4% utility bonuses at the corresponding Jobs level.
   level-tiers:
     - 10
     - 25

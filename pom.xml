@@ -53,6 +53,15 @@
     </dependencies>
 
     <build>
+        <!-- Changed: production packages are organized directly under src/main (core, bank, util, etc.) instead of nested azzam/core folders. -->
+        <sourceDirectory>src/main</sourceDirectory>
+        <testSourceDirectory>src/test/java</testSourceDirectory>
+        <resources>
+            <resource><directory>src/main/resources</directory></resource>
+        </resources>
+        <testResources>
+            <testResource><directory>src/test/resources</directory></testResource>
+        </testResources>
         <finalName>AzzamCore-${project.version}</finalName>
         <plugins>
             <plugin>

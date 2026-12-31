@@ -183,10 +183,13 @@ combat:
     spawn-exclusion-radius: 96
     announcement: "A Danger Zone has appeared somewhere in the world! PvP is forced inside it."
     bossbar-title: "DANGER ZONE — PvP forced"
+  # Changed: small wallets retain a Rp 500 base ceiling; larger wallets scale at 10%, never exceeding Rp 5.000.
   death-cash-drop-maximum: 500
-  # Changed: above Rp 5.000, the death-voucher ceiling scales to 10% of current spendable cash.
-  death-cash-drop-scale-threshold: 5000
+  death-cash-drop-scale-threshold: 1000
   death-cash-drop-scale-percent: 10.0
+  death-cash-drop-hard-maximum: 5000
+  # Changed: player-placed/interacted explosive blocks retain attribution for later redstone or chain-triggered explosions.
+  explosive-attribution-block-seconds: 1200
 
 # Changed: premium kits use the AzzamCore routed Vault payout instead of EssentialsX /eco give, so all payout rules apply.
 premium-kits:

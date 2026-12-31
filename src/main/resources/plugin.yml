@@ -1,13 +1,14 @@
 name: AzzamCore
 version: 0.1.0-alpha.1
 api-version: '26.3'
-main: id.azzam.server.core.AzzamCorePlugin
+# The plugin entry point now follows the shortened azzam.core package.
+main: azzam.core.AzzamCorePlugin
 author: Haidar Aleno
 description: Rupiah and Gems economy, configurable purchase/income taxes, rewards, progression, and moderation for AZZAM SERVER.
 load: POSTWORLD
 depend:
   - PlayerPoints
-  # Changed: VaultUnlocked registers its Bukkit plugin name as "Vault", so Paper must resolve this exact dependency identifier.
+  # VaultUnlocked registers its Bukkit plugin name as "Vault", so Paper must resolve this exact dependency identifier.
   - Vault
 softdepend:
   - Essentials
@@ -17,9 +18,9 @@ softdepend:
   - TAB
   - CoreProtect
   - PlaceholderAPI
-  # Changed: enables optional per-viewer NPC head packets without making the protocol library a hard dependency.
+  # Enables optional per-viewer NPC head packets without making the protocol library a hard dependency.
   - ProtocolLib
-# Changed: install AzzamCore's Vault cash/bank router after Essentials registers its provider but before economy consumers cache it.
+# Install AzzamCore's Vault cash/bank router after Essentials registers its provider but before economy consumers cache it.
 loadbefore:
   - Jobs
   - EconomyShopGUI
@@ -28,9 +29,9 @@ loadbefore:
   - QuickShop-Hikari
 permissions:
   azzamcore.admin:
-    description: Allows access to the private /azzamcore administrative command root; default is server operator only.
+    description: Allows access to AzzamCore administration; default is operator, with DEV access granted by the rank catalogue.
     default: op
-  # Changed: /seen is declared once as an MVP+ premium permission to avoid duplicate descriptor keys.
+  # /seen is declared once as an MVP+ premium permission to avoid duplicate descriptor keys.
   azzamcore.seen:
     description: Allows premium players to view another player's last login time.
     default: false
@@ -103,28 +104,32 @@ permissions:
   azzamcore.moderation.bypass:
     description: Prevents this player from being muted or targeted by rank-protected moderation.
     default: false
+  # Harmless fake chat/visual prank actions are restricted to explicitly authorized staff.
+  azzamcore.troll:
+    description: Allows MOD+ to use the cosmetic-only Mischief Protocol through /azzamcore troll.
+    default: false
 
-  # Changed: MVP+ personal vault feature; capacity tiers are independent explicit nodes.
-  # Changed: VIP+ keep spawn-region flight; MOD and higher also receive the unrestricted flight nodes below.
+  # MVP+ personal vault feature; capacity tiers are independent explicit nodes.
+  # VIP+ keep spawn-region flight; MOD and higher also receive the unrestricted flight nodes below.
   azzamcore.fly:
     description: Allows rank-based flight, restricted to the spawn region unless unrestricted permission is also granted.
     default: false
-  # Changed: MOD and above can keep AzzamCore flight enabled across worlds and outside the spawn region.
+  # MOD and above can keep AzzamCore flight enabled across worlds and outside the spawn region.
   azzamcore.fly.unrestricted:
     description: Allows unrestricted AzzamCore flight in any world or location.
     default: false
-  # Changed: only MOD and above may change their own AzzamCore flight speed.
+  # Only MOD and above may change their own AzzamCore flight speed.
   azzamcore.fly.speed:
     description: Allows changing the player's own flight speed with /fly speed.
     default: false
-  # Changed: DEV/console can place the built-in quest NPC at the desired world location.
+  # DEV/console can place the built-in quest NPC at the desired world location.
   azzamcore.quest.manage:
     description: Allows configuring the built-in quest NPC and quest system.
     default: false
   azzamcore.vault:
     description: Allows access to the player's persistent personal vault.
     default: false
-  # Changed: progressive vault access begins at VIP (9 slots) and grows through the premium ranks.
+  # Progressive vault access begins at VIP (9 slots) and grows through the premium ranks.
   azzamcore.vault.rows.1:
     description: Allows a 9-slot personal vault.
     default: false
@@ -144,19 +149,19 @@ permissions:
     description: Allows a 54-slot personal vault.
     default: false
 
-  # Changed: command staff can configure/replace bank and quest NPCs from their current location.
+  # Command staff can configure/replace bank and quest NPCs from their current location.
   azzamcore.npc.manage:
     description: Allows spawning and removing AzzamCore bank and quest NPCs.
     default: false
-  # Changed: only DEV and inherited higher ranks receive the explicit administrative bank-ledger permission.
+  # Only DEV and inherited higher ranks receive the explicit administrative bank-ledger permission.
   azzamcore.bank.manage:
     description: Allows administrative access to player bank accounts and balances.
     default: false
-  # Changed: DEV can control the timed Danger Zone event and its runtime configuration.
+  # DEV can control the timed Danger Zone event and its runtime configuration.
   azzamcore.dangerzone.manage:
     description: Allows starting, stopping, and configuring Danger Zones.
     default: false
-  # Changed: /passive is public; staff receive permanent passive mode without player cooldowns.
+  # /passive is public; staff receive permanent passive mode without player cooldowns.
   azzamcore.passive:
     description: Allows toggling temporary PvP protection.
     default: true
